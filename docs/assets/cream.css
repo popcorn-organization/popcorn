@@ -1,0 +1,229 @@
+/* The inner pages (Features, Download, Help, Privacy) in the home page's
+   look (owner, 30 Nov 2026): the logo's cream with a faint popcorn print
+   that stays still, dark words, the yellow sticker menu, and cards in the
+   sticker style (a thick dark outline and a hard shadow); bold purple cards
+   as on the home page's TV box. Loaded after each page's own styles. */
+:root {
+  --night: #fdedad; --screen: #2a2236; --rule: rgba(23, 18, 31, 0.14);
+  --paper: #17121f; --dim: rgba(23, 18, 31, 0.68); --cream: #7b3ff2; --ink: #17121f;
+  --yellow: #ffe53b; --purple: #7b3ff2; --pink: #ff9ff3; --lime: #c8f542; --sky: #9fd8ff; --glowgreen: #3ddc84;
+  color-scheme: light;
+}
+html { background: #fdedad url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%2317140f' opacity='0.07'%3E%3Cg transform='translate(18 22) rotate(-12 22 22) scale(0.042)'%3E%3Ccircle cx='310' cy='368' r='311'/%3E%3Ccircle cx='725' cy='308' r='311'/%3E%3Ccircle cx='566' cy='713' r='311'/%3E%3Cpolygon points='310,368 725,308 566,713'/%3E%3C/g%3E%3Cg transform='translate(98 96) rotate(16 22 22) scale(0.042)'%3E%3Ccircle cx='310' cy='368' r='311'/%3E%3Ccircle cx='725' cy='308' r='311'/%3E%3Ccircle cx='566' cy='713' r='311'/%3E%3Cpolygon points='310,368 725,308 566,713'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 160px fixed; }
+body { background: transparent; }
+.backdrop { display: none; }
+:focus-visible { outline-color: var(--ink); }
+em { color: var(--ink); }
+
+/* ── The menu: a yellow pill, a thick dark outline, a hard shadow ── */
+.top nav {
+  background: var(--yellow) !important; border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.top nav a { color: var(--ink) !important; font-weight: 600; }
+.top nav a:hover { background: rgba(23, 18, 31, 0.1) !important; }
+.top nav a[aria-current="page"] { background: var(--ink) !important; color: var(--yellow) !important; box-shadow: none !important; }
+@media (min-width: 601px) { .top nav { padding: 4px; } }
+@media (max-width: 600px) {
+  .menu {
+    background: var(--yellow) !important; border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .menu span { background: var(--ink); }
+  .top nav { border-radius: 20px; }
+}
+
+/* ── Openings ── */
+.intro::before { display: none; }
+.intro p { color: var(--dim); }
+.intro h1, h2 { color: var(--ink); }
+
+/* ── Buttons: dark for the main one, white for the others ── */
+.get a.first { background: var(--ink); color: #fff; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.55); }
+.get a.first:hover { box-shadow: 0 18px 32px -14px rgba(0, 0, 0, 0.6); }
+.get a.second { background: #fff; color: var(--ink); box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.get a.second:hover { background: #fff; }
+
+/* ── Cards: white, a thick dark outline and a hard shadow ── */
+.card, .card.tint {
+  background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+a.card:hover { box-shadow: 7px 7px 0 var(--ink); }
+
+/* Features: the four highlights in four colours. */
+.best a:nth-child(1) { background: var(--yellow); }
+.best a:nth-child(2) { background: var(--pink); }
+.best a:nth-child(3) { background: var(--lime); }
+.best a:nth-child(4) { background: var(--sky); }
+.best .mark { color: var(--ink); filter: none; }
+.best a::after, .best a:hover::after { color: var(--ink); }
+.best p { color: rgba(23, 18, 31, 0.75); }
+.feature .words > p, .tile p { color: var(--dim); }
+.shot { box-shadow: 0 0 0 3px var(--ink), 0 30px 60px -36px rgba(23, 18, 31, 0.6); }
+
+/* Bold purple cards (the Features close, the Download page's TV box): fine
+   grid lines and grain, white words, raised lime letters, a starburst. */
+.end, .tvcard {
+  color: #fff !important; border-color: var(--ink); isolation: isolate;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px,
+    radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%),
+    #6a2ff0 !important;
+}
+.end::after, .tvcard::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: 0.22; mix-blend-mode: soft-light;
+}
+.end::before, .tvcard::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  width: clamp(80px, 8vw, 120px); aspect-ratio: 1; top: clamp(-52px, -3vw, -36px); left: clamp(-44px, -2.6vw, -26px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 4 112 52 146 16 140 66 188 46 160 88 198 100 160 112 188 154 140 134 146 184 112 148 100 196 88 148 54 184 60 134 12 154 40 112 2 100 40 88 12 46 60 66 54 16 88 52Z' fill='%23ffe53b' stroke='%2317121f' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.end h2, .tvcard h2 { color: #fff; }
+.end .raised, .tvcard .raised {
+  color: var(--lime);
+  text-shadow: 0.02em 0.02em 0 var(--ink), 0.04em 0.04em 0 var(--pink), 0.06em 0.06em 0 var(--pink), 0.08em 0.08em 0 var(--ink);
+}
+.end h2 span { display: inline-block; }
+.end p, .tvcard .kind { color: rgba(255, 255, 255, 0.85) !important; }
+.tvcard .after { color: rgba(255, 255, 255, 0.75) !important; }
+.end .get a.first { background: #fff; color: var(--ink); }
+.tv-sticker {
+  display: inline-block; margin: 0 0 16px -4px; padding: 6px 16px 7px;
+  font: 800 18px/1.1 var(--body); color: var(--ink); background: var(--pink);
+  border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink);
+  rotate: -6deg;
+}
+/* The TV steps: dark green glass with a glowing edge, big yellow numbers. */
+.tvcard ol.stepcards > li {
+  color: rgba(255, 255, 255, 0.86);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(160deg, #0f6a52, #0a3f36);
+  box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.55), 0 0 22px -4px rgba(61, 220, 132, 0.45);
+}
+.tvcard ol.stepcards > li::before { background: none; box-shadow: none; color: var(--yellow); font: 900 34px/1 var(--body); width: auto; height: auto; top: 18px; }
+.tvcard ol.stepcards em, .tvcard details.how em { color: #fff; font-weight: 600; }
+.tvcard details.how summary { color: var(--yellow); font-weight: 600; border-bottom-color: rgba(255, 229, 59, 0.5); }
+.tvcard details.how[open] summary { color: rgba(255, 255, 255, 0.7); }
+.tvcard details.how p { color: rgba(255, 255, 255, 0.8); }
+.tvcard details.how p b { color: #fff; }
+.tvcard ol.stepcards .address { background: rgba(6, 30, 24, 0.75); color: var(--yellow); box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.8), 0 0 14px -2px rgba(61, 220, 132, 0.6); }
+.tvcard .copy { background: #fff; color: var(--ink); box-shadow: none; font-weight: 600; }
+.tvcard .copy.done { background: var(--glowgreen); color: var(--ink); }
+.tvcard :focus-visible { outline-color: #fff; }
+
+/* Download: this device's card in yellow; the icons in outlined tiles. */
+.plat .pico { color: var(--ink); background: rgba(23, 18, 31, 0.06); box-shadow: inset 0 0 0 2px var(--ink); }
+.plat.this { background: var(--yellow); box-shadow: 5px 5px 0 var(--ink); }
+.plat.this .pico { color: var(--yellow); background: var(--ink); box-shadow: none; }
+.plat .tip, .plat .kind, .plat .more-link { color: var(--dim); }
+
+/* Help: the topics and the questions on white cards. */
+.jump a { color: var(--dim); }
+.jump a:hover { color: var(--ink); background: rgba(23, 18, 31, 0.06); }
+.jump a.on { color: #fff; background: var(--purple); }
+.faq details { border-bottom-color: rgba(23, 18, 31, 0.1); }
+.faq summary { color: var(--ink); }
+.faq summary:hover { color: var(--purple); }
+.faq summary::after { background: rgba(23, 18, 31, 0.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: inset 0 0 0 2px var(--ink); }
+.faq details[open] summary::after { background-color: var(--yellow); }
+@media (max-width: 899px) {
+  .jump { border: 0 !important; box-shadow: none !important; background: none !important; }
+  .jump a, .jump a.on { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 2px var(--ink), 2px 2px 0 var(--ink); }
+  .jump a.on { background: var(--yellow); }
+}
+
+/* Privacy */
+.policy h2, .policy strong { color: var(--ink); }
+
+/* ── The foot: dark words and logo; centred on phones ── */
+footer.foot { color: var(--dim); border-top-color: var(--rule); }
+footer.foot a, footer.foot nav a, footer.foot p a { color: var(--ink); }
+footer.foot nav a:hover { color: var(--purple); }
+footer.foot .brand img { filter: brightness(0); }
+@media (max-width: 640px) {
+  footer.foot { flex-direction: column; align-items: center; text-align: center; }
+  footer.foot .brand { justify-items: center; }
+  footer.foot nav { justify-content: center; }
+  .tv-sticker { font-size: 16px; }
+}
+
+/* ── Buttons in the sticker look, like the menu (owner, 30 Nov 2026): a
+   thick dark outline and a hard dark shadow; they lift a little under the
+   pointer and press in when clicked. ── */
+.get a, .copy {
+  border: 3px solid #17121f !important;
+  box-shadow: 4px 4px 0 #17121f !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+}
+.get a:hover, .copy:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #17121f !important; }
+.get a:active, .copy:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #17121f !important; }
+.copy { border-width: 2.5px !important; box-shadow: 3px 3px 0 #17121f !important; }
+.copy:hover { box-shadow: 4px 4px 0 #17121f !important; }
+/* Help's open/close buttons: yellow rounds, dark with a yellow cross when open. */
+.faq summary::after {
+  background: #ffe53b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
+  box-shadow: inset 0 0 0 2.5px #17121f, 2px 2px 0 #17121f !important;
+}
+.faq details[open] summary::after {
+  background: #17121f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe53b' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .get a:hover, .copy:hover, .get a:active, .copy:active { transform: none; }
+}
+
+/* Dark buttons: a purple hard shadow (a dark one doesn't show under a
+   dark button); the white ones keep their dark shadow. */
+.get a.first { box-shadow: 4px 4px 0 #7b3ff2 !important; }
+.get a.first:hover { box-shadow: 6px 6px 0 #7b3ff2 !important; }
+.get a.first:active { box-shadow: 1px 1px 0 #7b3ff2 !important; }
+.end .get a.first, .tv .get a.first { box-shadow: 4px 4px 0 #17121f !important; }
+.end .get a.first:hover, .tv .get a.first:hover { box-shadow: 6px 6px 0 #17121f !important; }
+.end .get a.first:active, .tv .get a.first:active { box-shadow: 1px 1px 0 #17121f !important; }
+
+/* The Popcorn logo in place of the word in a heading (Download Popcorn),
+   in the highlight purple, its middle level with the words' middle
+   (owner, 30 Nov 2026). */
+.intro h1:has(.wordmark) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.22em; }
+.intro h1 .wordmark {
+  display: block; flex: none; width: 2.6em; aspect-ratio: 332 / 170;
+  background: var(--purple);
+  -webkit-mask: url(wordmark.svg) center / contain no-repeat; mask: url(wordmark.svg) center / contain no-repeat;
+}
+
+/* ── Phone screenshots in an iPhone XS's own frame (the screenshots are
+   from one; owner, 30 Nov 2026): the screen's corners curved as the XS's
+   are (39 of its 375 points across, the same at any size), a thin black
+   bezel, a slim steel edge, the XS notch (209 by 30 points, its top corners
+   curving out into the edge) and a soft shadow. ── */
+.shot.phone, .glow .shot.phone, .shot.phone.glow, .phones.glow .shot.phone {
+  position: relative; overflow: visible !important; background: none !important;
+  border-radius: 0 !important; box-shadow: none !important;
+  padding: 12px;
+}
+.shot.phone img, .glow .shot.phone img, .shot.phone.glow img {
+  position: relative;
+  border-radius: 10.4% / 4.8%;
+  box-shadow:
+    0 0 0 9px #0b0b0e,
+    0 0 0 10px #2a2a30,
+    0 0 0 12px #5c5c66,
+    0 0 0 12.6px #1d1d22,
+    0 34px 50px -18px rgba(23, 18, 31, 0.45),
+    0 12px 18px -8px rgba(23, 18, 31, 0.3);
+}
+.shot.phone::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  top: 12px; left: 50%; transform: translateX(-50%);
+  width: calc((100% - 24px) * 221 / 375); aspect-ratio: 221 / 31;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 221 31'%3E%3Cpath d='M0 0H221C216 0 213.5 2 213.5 8V11C213.5 22.5 205 31 193 31H28C16 31 7.5 22.5 7.5 11V8C7.5 2 5 0 0 0Z' fill='%230b0b0e'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+@media (min-width: 900px) {
+  .feature .shot.phone img { max-height: calc(80vh - 2 * var(--pad, 72px) - 50px); max-height: calc(80svh - 2 * var(--pad, 72px) - 50px); }
+}

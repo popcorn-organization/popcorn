@@ -39,3 +39,91 @@
     io.observe(el);
   });
 })();
+
+// Smooth wheel scrolling (Lenis) on every page: the page glides instead of
+// jumping a notch at a time. Touch scrolling on phones stays the phone's
+// own. Off with reduced motion; without it (or before it loads) the page
+// simply scrolls as normal.
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var s = document.createElement("script");
+  s.src = "https://unpkg.com/lenis@1.1.13/dist/lenis.min.js";
+  s.async = true;
+  s.onload = function () {
+    if (!window.Lenis) return;
+    var lenis = new window.Lenis();
+    window.lenis = lenis;
+    function frame(t) { lenis.raf(t); requestAnimationFrame(frame); }
+    requestAnimationFrame(frame);
+  };
+  document.head.appendChild(s);
+})();
+
+// Down (or up) to a part of the page: a glide through the smooth scrolling
+// when it's on, or the browser's own; at once when smooth is false.
+function glideTo(el, smooth) {
+  if (window.lenis) { window.lenis.scrollTo(el, { immediate: !smooth }); return; }
+  var y = el.getBoundingClientRect().top + window.scrollY;
+  try { window.scrollTo({ top: y, behavior: smooth ? "smooth" : "instant" }); }
+  catch (e) { window.scrollTo(0, y); }
+}
+
+// The next page fetched as soon as a link to it is hovered or touched, so
+// it's ready by the click (browsers that support it; others as before).
+(function () {
+  if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules"))) return;
+  var rules = document.createElement("script");
+  rules.type = "speculationrules";
+  rules.textContent = JSON.stringify({
+    prefetch: [{ where: { selector_matches: "nav a[href], .foot a[href], a.card[href]" }, eagerness: "moderate" }]
+  });
+  document.head.appendChild(rules);
+})();
+
+// Questions and "How?" openers slide open and closed instead of snapping:
+// the box's height glides from closed to open (and back), the words fading
+// in as before. With reduced motion they simply open and close.
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("details").forEach(function (d) {
+    var summary = d.querySelector("summary");
+    if (!summary || !d.animate) return;
+    var anim = null;
+    summary.addEventListener("click", function (e) {
+      e.preventDefault();
+      var opening = !d.open || (anim && anim.closing);
+      var from = d.offsetHeight;
+      if (anim) { anim.cancel(); anim = null; }
+      // Measure both sizes without showing the in-between.
+      d.open = true;
+      var full = d.offsetHeight;
+      d.open = false;
+      var closed = d.offsetHeight;
+      d.open = true;
+      d.style.overflow = "hidden";
+      var to = opening ? full : closed;
+      anim = d.animate({ height: [from + "px", to + "px"] },
+        { duration: Math.min(420, 180 + Math.abs(to - from) * 0.6), easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+      anim.closing = !opening;
+      anim.onfinish = function () {
+        if (!opening) d.open = false;
+        d.style.overflow = "";
+        anim = null;
+      };
+    });
+  });
+})();
+
+// Links to a part of the same page (Help's topics) glide there instead of
+// jumping; a link to a question still opens it as before.
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  var target = document.getElementById(a.getAttribute("href").slice(1));
+  if (!target || target.tagName === "DETAILS") return;
+  e.preventDefault();
+  var margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  if (window.lenis) window.lenis.scrollTo(target, { offset: -margin });
+  else target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  try { history.replaceState(null, "", a.getAttribute("href")); } catch (err) {}
+});

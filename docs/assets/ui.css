@@ -171,3 +171,21 @@ footer.foot {
 footer.foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
 footer.foot nav a, footer.foot p a { color: var(--paper); text-decoration: none; }
 footer.foot p { margin: 0; max-width: 46em; }
+
+/* Smooth scrolling (Lenis, nav.js): the rules it needs. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Moving between pages: a soft cross-fade instead of a blank-and-redraw,
+   the menu staying in place while its highlight moves to the new page
+   (browsers without page transitions simply switch as before). */
+@view-transition { navigation: auto; }
+.sitenav, .top nav { view-transition-name: site-menu; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: ease; }
+::view-transition-group(site-menu) { animation-duration: 0.32s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

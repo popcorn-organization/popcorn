@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Popcorn</title>
 <meta name="description" content="Free films and series on your phone, TV and PC. No sign-up, no ads. Popcorn for Android, Android TV and Windows.">
-<meta name="theme-color" content="#0b0a09">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#fdedad">
+<meta name="color-scheme" content="light">
 <meta property="og:title" content="Popcorn">
 <meta property="og:description" content="Free films and series on your phone, TV and PC. No sign-up, no ads.">
 <meta property="og:type" content="website">
@@ -23,13 +23,18 @@
   // until the posters are in. Never longer than a few seconds, scripts or not.
   // Not when coming for the TV section (the TV's own address leads there):
   // straight to it.
-  if (location.hash !== "#tv") document.documentElement.classList.add("splashing");
+  // Only on someone's first visit (owner, 30 Nov 2026): after that the
+  // page shows straight away. (Without storage, e.g. a private window that
+  // blocks it, it simply shows every time, as before.)
+  var seen = false;
+  try { seen = localStorage.getItem("popcorn-splash-seen") === "1"; localStorage.setItem("popcorn-splash-seen", "1"); } catch (e) {}
+  if (location.hash !== "#tv" && !seen) document.documentElement.classList.add("splashing");
   setTimeout(function () { document.documentElement.classList.remove("splashing"); }, 6000);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/ui.css?v=6">
+<link rel="stylesheet" href="assets/ui.css?v=8">
 <style>
   /* Layout: a cinema lobby at night, filling the first screen. A wall of
      drifting posters fills the window; the logo, the downloads and two
@@ -45,7 +50,7 @@
     --ink: #17140f;          /* text on cream */
     --body: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "Spline Sans Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-    color-scheme: dark;
+    color-scheme: light;
     /* Sizes go by the screen's height with the browser's address bar
        showing (svh), so on a phone the page fits what's actually visible. */
     --vh: 1vh;
@@ -128,8 +133,8 @@
      than 6vw, never more than 240px. --words is the words' real width and
      --sb the scrollbar's, both measured by the script below. */
   .lobby {
-    --logo: min(46vw, calc(80 * var(--vh)));
     --w: calc(100vw - var(--sb, 0px));
+    --logo: min(46vw, calc(80 * var(--vh)), calc(var(--w) - var(--words, 560px) - 18vw));
     --gap: max(6vw, min(calc((var(--w) - var(--logo) - var(--words, 560px)) / 3), 240px));
     --logo-x: calc(var(--w) - max(var(--gap), env(safe-area-inset-right, 0px)) - var(--logo));
     --logo-y: calc(calc(50 * var(--vh)) - var(--logo) / 2);
@@ -141,9 +146,10 @@
   }
   .frost {
     position: absolute; inset: 0; z-index: -1;
-    background: rgba(11, 10, 9, 0.5);
-    -webkit-backdrop-filter: blur(34px) saturate(120%);
-    backdrop-filter: blur(34px) saturate(120%);
+    /* Solid cream, the logo's colour: the whole page's background, no
+       frosted glass (owner, 30 Nov 2026). The posters show only through
+       the icon cut out of it. */
+    background: #fdedad;
     -webkit-mask-image: url(assets/silhouette.svg), linear-gradient(#000, #000);
     -webkit-mask-size: var(--mask, var(--logo)) var(--mask, var(--logo)), 100% 100%;
     -webkit-mask-position: var(--logo-x) var(--logo-y), 0 0;
@@ -156,11 +162,10 @@
     mask-composite: exclude;
   }
   .lobby::after {
-    /* a little darker behind the words, so they read on the frost; and
-       the wall fading into the room at the foot, into the TV section */
+    /* nothing now: the page is one cream colour from top to bottom */
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    --foot: linear-gradient(180deg, rgba(11, 10, 9, 0) calc(100% - clamp(90px, calc(16 * var(--vh)), 180px)), var(--night));
-    background: var(--foot), linear-gradient(90deg, rgba(11, 10, 9, 0.7) 0%, rgba(11, 10, 9, 0.35) 40%, rgba(11, 10, 9, 0) 55%);
+    --foot: linear-gradient(180deg, rgba(11, 10, 9, 0) calc(100% - clamp(64px, calc(10 * var(--vh)), 110px)), var(--night));
+    background: none;
   }
 
   /* ── The bottom line ── */
@@ -257,7 +262,7 @@
       --logo-y: calc(6 * var(--vh));
     }
     .lobby::after {
-      background: var(--foot), radial-gradient(120% 70% at 50% 75%, rgba(11, 10, 9, 0.7), rgba(11, 10, 9, 0) 70%);
+      background: none;
     }
     .marquee {
       max-width: 560px; width: 100%; justify-self: center; align-self: center;
@@ -314,8 +319,8 @@
      Plain on the dark room: a heading, the download, and the three steps
      as a numbered list. Lined up with the words above on wide screens. */
   .tv {
-    --logo: min(46vw, calc(80 * var(--vh)));
     --w: calc(100vw - var(--sb, 0px));
+    --logo: min(46vw, calc(80 * var(--vh)), calc(var(--w) - var(--words, 560px) - 18vw));
     --gap: max(6vw, min(calc((var(--w) - var(--logo) - var(--words, 560px)) / 3), 240px));
     display: grid; gap: 40px clamp(48px, 7vw, 120px);
     align-items: start;
@@ -467,7 +472,7 @@
     transform-origin: 0 0;
     animation: splash-in 1.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
   }
-  .splash-logo.go { transition: transform 1s cubic-bezier(0.22, 0.8, 0.2, 1); }
+  .splash-logo.go { transition: transform 1s cubic-bezier(0.22, 0.8, 0.2, 1), filter 0.8s ease 0.2s; filter: brightness(0); }
   .splash-logo.gone { opacity: 0; transition: opacity 0.4s ease; }
   /* A plain fade, no change of size. */
   @keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
@@ -542,20 +547,330 @@
   @media (min-width: 601px) {
     .sitenav {
       gap: 2px; padding: 5px; border-radius: 999px;
-      background: rgba(20, 18, 15, 0.55);
+      /* nearly solid: see-through dark turned muddy over the cream frost */
+      background: rgba(20, 18, 15, 0.9);
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
       -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%);
       font: 500 15px/1 var(--body);
     }
-    .sitenav a { padding: 10px 18px; border-radius: 999px; color: var(--dim); opacity: 1; transition: background 0.18s ease, color 0.18s ease; }
+    .sitenav a { padding: 10px 18px; border-radius: 999px; color: rgba(243, 239, 230, 0.78); opacity: 1; transition: background 0.18s ease, color 0.18s ease; }
     .sitenav a:hover { color: var(--paper); background: rgba(255, 255, 255, 0.06); }
     .sitenav a[aria-current="page"] { box-shadow: none; color: var(--ink); background: var(--cream); font-weight: 600; }
   }
   @media (max-width: 600px) {
-    .menu { background: rgba(20, 18, 15, 0.6); }
+    .menu { background: rgba(20, 18, 15, 0.9); }
   }
   /* The foot's own margin above it, as on the other pages. */
   .tv { padding-bottom: 0; }
+  /* ── The words on a yellow cinema ticket (30 Nov 2026): a dotted tear
+     line with round bites at each end and an ADMIT ONE stub, tilted a
+     little. The yellow is a layer behind the words, cut to shape by a mask;
+     the glow is on the ticket itself, so it follows the cut shape. ── */
+  .pass {
+    --yellow: #ffe53b; --purple: #7b3ff2; --ink: #17121f;
+    --stub: clamp(64px, 6.4vw, 104px); --r: 18px;
+    --pad: clamp(22px, 2.6vw, 50px);
+    position: relative; isolation: isolate;
+    display: grid; justify-items: start; gap: clamp(12px, calc(2 * var(--vh)), 22px);
+    padding: var(--pad) calc(var(--stub) + var(--pad)) var(--pad) var(--pad);
+    color: var(--ink);
+    rotate: -3deg;
+    /* a soft dark shadow, so the yellow stands off the cream frost */
+    filter: drop-shadow(0 12px 20px rgba(23, 18, 31, 0.2));
+  }
+  .pass::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    border-radius: 40px; background: var(--yellow);
+    -webkit-mask:
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .pass::after {
+    content: ""; position: absolute;
+    top: calc(var(--r) + 10px); bottom: calc(var(--r) + 10px); right: calc(var(--stub) - 6px); width: 12px;
+    background: radial-gradient(circle 5.5px, var(--ink) 96%, #0000) 0 0 / 12px 24px repeat-y;
+  }
+  .stub { position: absolute; top: 0; bottom: 0; right: 0; width: var(--stub); display: grid; place-items: center; }
+  .stub span {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 800 clamp(16px, 1.5vw, 24px)/1 var(--body); letter-spacing: 0.22em; color: rgba(23, 18, 31, 0.8);
+  }
+  /* The logo in dark ink on the yellow. */
+  .pass h1 img { filter: brightness(0); }
+  .marquee .pass p.pitch { color: var(--ink); font-weight: 700; }
+  .marquee .pass p.pitch span { color: var(--purple); }
+  .pass .features { opacity: 1; color: var(--ink); }
+  .pass .get a.first { background: var(--ink); color: #fff; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.7); }
+  .pass .get a.second {
+    background: #fff; color: var(--ink); box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .pass .get a.second:hover { background: #fff; transform: translateY(-1px); }
+  .pass .get a:focus-visible { outline-color: var(--ink); }
+  .pass .ticket { color: rgba(23, 18, 31, 0.7); }
+  .pass .ticket b { color: var(--ink); font-weight: 700; }
+  .pass .tips { color: rgba(23, 18, 31, 0.72); }
+  .pass .tips span b, .pass .tips em { color: var(--ink); font-weight: 700; }
+  .pass .apple { color: var(--ink); font-weight: 600; }
+
+  /* Wide screens: the ticket as wide as its words (at most 46% of the
+     screen; the buttons wrap before it grows wider). */
+  @media (orientation: landscape) {
+    .marquee { max-width: none; }
+    .pass { width: fit-content; max-width: min(880px, 46vw); }
+  }
+  /* Upright screens: the ticket under the icon, the stub at its foot. */
+  @media (orientation: portrait) {
+    .pass {
+      --stub: 56px; rotate: -1.5deg; width: 100%; justify-items: center;
+      padding: var(--pad) var(--pad) calc(var(--stub) + var(--pad) * 0.6);
+    }
+    .pass::before {
+      border-radius: 32px;
+      -webkit-mask:
+        radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 97%, #000) right / 51% 100% no-repeat;
+      mask:
+        radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 97%, #000) right / 51% 100% no-repeat;
+    }
+    .pass::after {
+      top: auto; bottom: calc(var(--stub) - 6px); left: calc(var(--r) + 10px); right: calc(var(--r) + 10px);
+      width: auto; height: 12px;
+      background: radial-gradient(circle 5.5px, var(--ink) 96%, #0000) 0 0 / 24px 12px repeat-x;
+    }
+    .stub { top: auto; left: 0; width: auto; height: var(--stub); }
+    .stub span { writing-mode: horizontal-tb; transform: none; font-size: 16px; }
+  }
+  @media (max-width: 640px) {
+    .pass { --pad: 20px; }
+    .pass .get a.second { padding-inline: 12px; }
+  }
+  @media (max-width: 440px) { .pass .get a.second small { display: none; } }
+  /* ── The whole page on cream (owner, 30 Nov 2026) ── */
+  html, body { background: #fdedad; }
+  /* The splash logo dark from the start: cream on cream wouldn't show. */
+  .splash-logo { filter: brightness(0); }
+  .credits { color: rgba(23, 20, 15, 0.62); }
+  .credits a { color: #17140f; }
+  /* The TV section: a solid dark card on the cream, its words as before. */
+  .tv::before { display: none; }
+  .tvcard {
+    background: radial-gradient(80% 90% at 0% 0%, rgba(253, 237, 173, 0.12), transparent 60%), #17140f;
+    box-shadow: 0 30px 60px -30px rgba(23, 20, 15, 0.55);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* The foot: dark words and a dark logo on the cream. */
+  footer.foot { color: rgba(23, 20, 15, 0.62); border-top-color: rgba(23, 20, 15, 0.14); }
+  footer.foot a, footer.foot nav a, footer.foot p a { color: #17140f; }
+  footer.foot nav a:hover { color: #7b3ff2; }
+  footer.foot .brand img { filter: brightness(0); }
+  /* ── A quiet print on the cream, a shade darker (owner, 30 Nov 2026:
+     plain cream felt empty). On the page and on the cream layer over the
+     poster wall alike, both from the page's top left, so they line up.
+     The print: small popcorn shapes. ── */
+  :root { --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%2317140f' opacity='0.07'%3E%3Cg transform='translate(18 22) rotate(-12 22 22) scale(0.042)'%3E%3Ccircle cx='310' cy='368' r='311'/%3E%3Ccircle cx='725' cy='308' r='311'/%3E%3Ccircle cx='566' cy='713' r='311'/%3E%3Cpolygon points='310,368 725,308 566,713'/%3E%3C/g%3E%3Cg transform='translate(98 96) rotate(16 22 22) scale(0.042)'%3E%3Ccircle cx='310' cy='368' r='311'/%3E%3Ccircle cx='725' cy='308' r='311'/%3E%3Ccircle cx='566' cy='713' r='311'/%3E%3Cpolygon points='310,368 725,308 566,713'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); --pattern-size: 160px 160px; }
+  /* The print stays still as the page scrolls over it (fixed to the
+     screen, on the page and the cream layer alike, so they line up). */
+  html { background-color: #fdedad; background-image: var(--pattern, none); background-size: var(--pattern-size, auto); background-attachment: fixed; }
+  body { background: transparent; }
+  /* Black between the posters inside the icon (the page behind is cream). */
+  .wall { background: #000; }
+  .frost { background-color: #fdedad; background-image: var(--pattern, none); background-size: var(--pattern-size, auto); background-attachment: fixed; }
+  /* ── The TV box in the owner's reference styles (30 Nov 2026): a purple
+     card with fine grid lines and grain, "on your TV" in raised lime
+     letters on pink and dark layers, a tilted "Big screen" sticker, a
+     yellow starburst and sparkles, a white pill button; the steps on dark
+     green glass with a glowing edge and big yellow numbers. ── */
+  .tvcard {
+    --lime: #c8f542; --pink: #ff9ff3; --yellow: #ffe53b; --ink: #17121f; --glow: #3ddc84;
+    isolation: isolate; color: #fff; border-radius: 40px; overflow: visible;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px,
+      radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%),
+      #6a2ff0;
+    box-shadow: 0 34px 70px -30px rgba(80, 30, 180, 0.6);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    rotate: -1deg;
+  }
+  /* the grain, under the words */
+  .tvcard::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: 0.22; mix-blend-mode: soft-light;
+  }
+  .tv-sticker {
+    display: inline-block; margin: 0 0 18px -4px; padding: 6px 16px 7px;
+    font: 800 18px/1.1 var(--body); color: var(--ink); background: var(--pink);
+    border: 3px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink);
+    rotate: -6deg;
+  }
+  .tv h2 { color: #fff; }
+  .tv h2 .raised {
+    color: var(--lime);
+    text-shadow:
+      0.02em 0.02em 0 var(--ink),
+      0.04em 0.04em 0 var(--pink), 0.06em 0.06em 0 var(--pink),
+      0.08em 0.08em 0 var(--ink);
+  }
+  .tv .kinds { color: rgba(255, 255, 255, 0.85); }
+  .tv .after { color: rgba(255, 255, 255, 0.72); }
+  .tv .get a.first { background: #fff; color: var(--ink); box-shadow: 0 16px 30px -14px rgba(20, 0, 60, 0.6); }
+  .tv-burst { position: absolute; z-index: -1; width: clamp(90px, 9vw, 140px); top: clamp(-60px, -3.5vw, -40px); left: clamp(-50px, -3vw, -30px); animation: tv-turn 70s linear infinite; pointer-events: none; }
+  @keyframes tv-turn { to { transform: rotate(360deg); } }
+  .tv-spark { position: absolute; pointer-events: none; }
+  .tv-spark.one { width: 44px; top: -20px; right: 18%; rotate: 10deg; }
+  .tv-spark.two { width: 26px; bottom: 26px; left: 44%; opacity: 0.85; }
+  @media (prefers-reduced-motion: reduce) { .tv-burst { animation: none; } }
+
+  .tvcard ol.stepcards > li {
+    color: rgba(255, 255, 255, 0.86);
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+      linear-gradient(160deg, #0f6a52, #0a3f36);
+    box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.55), 0 0 22px -4px rgba(61, 220, 132, 0.45);
+  }
+  .tvcard ol.stepcards > li::before {
+    background: none; box-shadow: none; color: var(--yellow);
+    font: 900 34px/1 var(--body); width: auto; height: auto; top: 18px;
+  }
+  .tvcard ol.stepcards em, .tvcard .how em { color: #fff; font-weight: 600; }
+  .tvcard .how summary { color: var(--yellow); font-weight: 600; border-bottom-color: rgba(255, 229, 59, 0.5); }
+  .tvcard .how p { color: rgba(255, 255, 255, 0.8); }
+  .tvcard .how p b { color: #fff; font-weight: 600; }
+  .tvcard ol.stepcards .address {
+    background: rgba(6, 30, 24, 0.75); color: var(--yellow);
+    box-shadow: inset 0 0 0 2px rgba(61, 220, 132, 0.8), 0 0 14px -2px rgba(61, 220, 132, 0.6);
+  }
+  .tvcard .copy { background: #fff; color: var(--ink); box-shadow: none; font-weight: 600; }
+  .tvcard .copy:hover { background: #f1ecff; }
+  .tvcard .copy.done { background: var(--glow); color: var(--ink); }
+  @media (max-width: 640px) {
+    .tvcard { rotate: 0deg; border-radius: 30px; }
+    .tv-sticker { font-size: 16px; }
+    .tv-spark.one { right: 10%; }
+    .tv-spark.two { display: none; }
+    .tvcard ol.stepcards > li::before { font-size: 28px; top: 16px; }
+  }
+  /* The poster wall kept inside the first screen by its own frame, so the
+     first screen itself doesn't cut things off at its foot: the ticket's
+     shadow was clipped there into a dark band with a hard edge. */
+  .lobby { overflow: visible; }
+  .wall-box { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+  /* ── The menu in the stickers' look (owner, 30 Nov 2026): a yellow pill
+     with a thick dark outline and a hard dark shadow; the page you're on
+     dark with yellow words. Phones: a yellow round button the same way,
+     opening the same yellow card. ── */
+  .sitenav {
+    --yellow: #ffe53b; --ink: #17121f;
+    background: var(--yellow) !important;
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .sitenav a { color: var(--ink) !important; font-weight: 600; opacity: 1; }
+  .sitenav a:hover { background: rgba(23, 18, 31, 0.1) !important; }
+  .sitenav a[aria-current="page"] { background: var(--ink) !important; color: var(--yellow) !important; box-shadow: none; }
+  .sitenav a:focus-visible { outline-color: var(--ink); }
+  @media (min-width: 601px) { .sitenav { padding: 4px; } }
+  @media (max-width: 600px) {
+    .menu {
+      background: #ffe53b !important; border: 3px solid #17121f;
+      box-shadow: 3px 3px 0 #17121f;
+      -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    .menu span { background: #17121f; }
+    .menu:focus-visible { outline-color: #17121f; }
+    .sitenav { border-radius: 20px; }
+  }
+  /* Phones: the ticket and the TV box straight, not tilted (owner, 30 Nov
+     2026); the sticker keeps its tilt. */
+  @media (max-width: 640px) {
+    .pass, .tvcard { rotate: 0deg; }
+  }
+  /* The menu lives in the first screen's layer: that layer above the rest
+     of the page, so the TV box and the foot scroll under the menu, not over
+     it. */
+  .lobby { z-index: 3; }
+  /* Phones: the foot centred, the logo over the links over the credits
+     (owner, 30 Nov 2026). */
+  @media (max-width: 640px) {
+    footer.foot { flex-direction: column; align-items: center; text-align: center; }
+    footer.foot .brand { justify-items: center; }
+    footer.foot nav { justify-content: center; }
+  }
+  /* Phones: no iPhone/Mac line and no Windows install tip on the ticket;
+     only the Android tip (owner, 30 Nov 2026). */
+  @media (max-width: 640px) {
+    .pass .apple, .pass [data-tip="windows"] { display: none !important; }
+  }
+  /* The tear line: real holes through the ticket (owner, 30 Nov 2026), cut
+     by the same mask as the bites, so the page shows through them. The
+     dots are a third mask layer, kept between the bites (its own padded
+     box), and cut out of the ticket's shape (exclude). */
+  .pass::after { display: none; }
+  .pass::before {
+    --dot: radial-gradient(circle 5.5px, #000 96%, #0000);
+    padding: calc(var(--r) + 10px) 0;
+    -webkit-mask:
+      var(--dot) right calc(var(--stub) - 6px) top 0 / 12px 24px repeat-y content-box content-box,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat border-box border-box,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat border-box border-box;
+    -webkit-mask-composite: xor, source-over;
+    mask:
+      var(--dot) right calc(var(--stub) - 6px) top 0 / 12px 24px repeat-y content-box content-box exclude,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat border-box border-box add,
+      radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat border-box border-box;
+  }
+  @media (orientation: portrait) {
+    .pass::before {
+      padding: 0 calc(var(--r) + 10px);
+      -webkit-mask:
+        var(--dot) left 0 bottom calc(var(--stub) - 6px) / 24px 12px repeat-x content-box content-box,
+        radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 97%, #000) left / 51% 100% no-repeat border-box border-box,
+        radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 97%, #000) right / 51% 100% no-repeat border-box border-box;
+      -webkit-mask-composite: xor, source-over;
+      mask:
+        var(--dot) left 0 bottom calc(var(--stub) - 6px) / 24px 12px repeat-x content-box content-box exclude,
+        radial-gradient(circle var(--r) at 0 calc(100% - var(--stub)), #0000 97%, #000) left / 51% 100% no-repeat border-box border-box add,
+        radial-gradient(circle var(--r) at 100% calc(100% - var(--stub)), #0000 97%, #000) right / 51% 100% no-repeat border-box border-box;
+    }
+  }
+  /* ── Buttons in the sticker look, like the menu (owner, 30 Nov 2026): a
+     thick dark outline and a hard dark shadow; they lift a little under the
+     pointer and press in when clicked. ── */
+  .get a, .copy {
+    border: 3px solid #17121f !important;
+    box-shadow: 4px 4px 0 #17121f !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+  }
+  .get a:hover, .copy:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #17121f !important; }
+  .get a:active, .copy:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #17121f !important; }
+  .copy { border-width: 2.5px !important; box-shadow: 3px 3px 0 #17121f !important; }
+  .copy:hover { box-shadow: 4px 4px 0 #17121f !important; }
+  /* Help's open/close buttons: yellow rounds, dark with a yellow cross when open. */
+  .faq summary::after {
+    background: #ffe53b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
+    box-shadow: inset 0 0 0 2.5px #17121f, 2px 2px 0 #17121f !important;
+  }
+  .faq details[open] summary::after {
+    background: #17121f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe53b' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .get a:hover, .copy:hover, .get a:active, .copy:active { transform: none; }
+  }
+  /* Dark buttons: a purple hard shadow (a dark one doesn't show under a
+     dark button); the white ones keep their dark shadow. */
+  .get a.first { box-shadow: 4px 4px 0 #7b3ff2 !important; }
+  .get a.first:hover { box-shadow: 6px 6px 0 #7b3ff2 !important; }
+  .get a.first:active { box-shadow: 1px 1px 0 #7b3ff2 !important; }
+  .end .get a.first, .tv .get a.first { box-shadow: 4px 4px 0 #17121f !important; }
+  .end .get a.first:hover, .tv .get a.first:hover { box-shadow: 6px 6px 0 #17121f !important; }
+  .end .get a.first:active, .tv .get a.first:active { box-shadow: 1px 1px 0 #17121f !important; }
 </style>
 </head>
 <body>
@@ -571,12 +886,13 @@
     <button class="menu" type="button" data-menu aria-controls="pages" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
     <nav class="sitenav" id="pages" aria-label="Pages"><a href="./" aria-current="page">Home</a><a href="features/">Features</a><a href="download/">Download</a><a href="help/">Help</a></nav>
   </header>
-  <div class="wall" aria-hidden="true" data-wall></div>
+  <div class="wall-box" aria-hidden="true"><div class="wall" data-wall></div></div>
 
   <div class="frost" aria-hidden="true"></div>
 
   <div class="marquee">
     <div class="slot" aria-hidden="true" data-slot></div>
+    <div class="pass" data-pass>
     <h1><img src="assets/wordmark.svg" width="332" height="170" alt="Popcorn"></h1>
     <p class="pitch">Free streaming. <span>No sign-up. No ads.</span></p>
     <ul class="features">
@@ -584,10 +900,10 @@
         <svg class="mark badge" viewBox="0 0 296 169" role="img" aria-label="4K"><mask id="cut-4k"><rect width="296" height="169" fill="#fff"/><path style="fill:#000;stroke:none" d="M51 119.097V98.5189L98.1212 31.1177H126.603V97.0277H138.83V119.097H126.603V138.482H101.104V119.097H51ZM102.893 59.1518L77.8412 97.0277H102.893V59.1518ZM214.546 138.482L179.355 92.2559V138.482H153.855V33.8018H179.355V79.73L214.248 33.8018H244.221L203.661 85.0983L245.712 138.482H214.546Z"/></mask><rect class="solid" width="296" height="169" rx="32" mask="url(#cut-4k)"/></svg>
       </li>
       <li title="Surround sound">
-        <svg class="mark badge surround" viewBox="0 0 815 169" role="img" aria-label="Surround sound"><g class="solid"><path d="M82.0306 168.26C80.6237 167.955 78.7081 167.432 76.4749 166.744C73.6207 165.865 68.6271 163.541 65.6684 161.714C56.7457 156.204 46.7559 142.966 43.6521 132.539C42.3316 128.102 41.938 124.533 42.0172 117.715C42.0926 111.236 41.9585 110.961 38.446 110.379C37.6853 110.253 33.3062 108.991 32.5065 108.668C28.0741 106.875 26.2735 106.008 23.871 104.509C17.7577 100.693 10.9905 93.7946 6.99619 87.3073C-1.08394 74.1839 -2.27147 55.7675 3.9887 40.6665C4.55851 39.292 6.42437 35.4686 6.68612 35.1391C6.75808 35.0485 7.02202 34.604 7.27268 34.1512C7.66017 33.4512 9.44418 30.7153 9.84947 30.1995C15.4477 23.075 20.5346 18.7221 27.4105 15.1724C29.4681 14.1101 33.8523 12.3047 34.8988 12.0886C35.0349 12.0606 35.6289 11.8833 36.2187 11.6947C40.2557 10.4043 47.3023 9.41032 52.0572 9.46054C56.1366 9.50365 61.9359 10.1206 64.266 10.7594C68.7593 11.9913 71.0683 13.0258 76.3278 16.1639C79.8088 18.2408 79.2466 18.3441 82.6264 15.0069C85.7642 11.9088 86.1565 11.556 88.1888 10.0049C91.8744 7.19188 94.3245 5.77084 99.6239 3.37266C101.353 2.59025 107.32 0.869025 109.402 0.551841C109.758 0.497625 110.346 0.373903 110.709 0.276841C112.168 -0.113244 125.292 -0.0828249 127.61 0.315957C145.482 3.39117 160.6 16.5695 166.33 34.0688C168.496 40.6835 168.897 43.1003 168.988 50.098C169.088 57.7682 168.582 61.2935 166.477 67.5768C164 74.9743 160.469 80.7619 154.657 86.9516C151.773 90.0228 146.467 93.9775 142.716 95.8509C140.28 97.068 140.036 97.9895 141.224 101.502C141.628 102.697 141.998 103.852 142.045 104.068C142.092 104.284 142.353 105.422 142.625 106.598C147.614 128.184 138.162 149.858 118.259 162.47C115.051 164.502 110.402 166.4 105.347 167.741C101.967 168.638 89 169.774 82.0306 168.26ZM99.0777 152.461C119.2 149.297 132.494 129.324 127.782 109.337C126.327 103.16 125.196 101.994 120.593 101.922C111.383 101.776 109.071 89.7092 117.705 86.8471C118.554 86.5659 118.799 86.5257 120.691 86.3595C123.521 86.1108 125.494 85.8699 126.795 85.614C134.717 84.0566 142.7 79.0854 147.431 72.7636C150.537 68.6129 153.411 62.4431 154.104 58.4383C154.159 58.1213 154.343 57.084 154.514 56.1331C156.338 45.9868 152.409 34.0229 144.65 26.0948C142.645 24.0463 137.69 20.0729 137.14 20.0729C137.094 20.0729 136.622 19.8292 136.091 19.5314C134.004 18.3598 130.174 16.9415 127.95 16.5166C127.723 16.4733 127.018 16.3345 126.383 16.2082C123.625 15.6599 119.583 15.5287 116.484 15.8868C112.841 16.3078 109.63 17.1286 106.255 18.5019C98.9725 21.4647 92.6768 27.2284 89.341 33.9865C86.91 38.9116 86.0276 42.6983 85.4656 50.617C84.9042 58.5272 77.0556 61.7555 71.7212 56.2705C69.4937 53.9801 69.2005 50.1465 70.5457 40.9022C70.6379 40.2682 70.9736 38.6381 71.2915 37.2797C72.3088 32.9336 72.26 32.6004 70.4307 31.4006C68.6415 30.2272 66.1688 28.9732 63.5236 27.8978C51.208 22.8909 33.5267 27.3395 25.05 37.5778C24.4359 38.3194 23.8946 38.9633 23.847 39.0086C23.5512 39.29 22.7253 40.5267 21.7463 42.1539C19.0031 46.7135 17.8021 50.3628 16.7665 57.2857C15.7736 63.9223 17.6632 72.8333 21.3782 79.0342C28.2992 90.5863 39.9176 96.7215 53.1296 95.8009C57.9436 95.4655 61.2642 94.5775 66.3741 92.259C66.853 92.0417 67.2772 91.8639 67.3167 91.8639C67.3563 91.8639 68.2277 91.4645 69.2531 90.9762C71.5522 89.8816 72.6135 89.5587 73.9129 89.5587C79.7941 89.5587 83.6598 95.9223 81.0008 101.227C79.888 103.447 77.8691 104.978 73.2577 107.1C71.8321 107.756 68.3425 108.956 66.0543 109.577C62.3287 110.589 62.057 110.676 61.4444 111.06C57.8714 113.296 58.5765 125.455 62.7598 133.745C63.5303 135.272 65.435 138.488 65.7483 138.792C65.7951 138.837 66.2654 139.445 66.7935 140.142C70.9487 145.631 79.3872 150.486 87.4947 152.054C91.1465 152.76 96.0775 152.933 99.0777 152.461Z"/><rect x="15" y="25" width="82" height="71"/><rect x="90" y="15" width="62" height="70"/><rect x="98" y="31" width="62" height="41"/><rect x="75" y="75" width="62" height="66"/><rect x="58" y="106" width="60" height="39"/><rect x="64" y="116" width="60" height="39"/><path d="M234.57 131.54C228.243 131.54 222.61 130.457 217.67 128.29C212.73 126.123 208.83 123.177 205.97 119.45C203.11 115.637 201.507 111.39 201.16 106.71H223.13C223.39 109.223 224.56 111.26 226.64 112.82C228.72 114.38 231.277 115.16 234.31 115.16C237.083 115.16 239.207 114.64 240.68 113.6C242.24 112.473 243.02 111.043 243.02 109.31C243.02 107.23 241.937 105.713 239.77 104.76C237.603 103.72 234.093 102.593 229.24 101.38C224.04 100.167 219.707 98.91 216.24 97.61C212.773 96.2233 209.783 94.1 207.27 91.24C204.757 88.2933 203.5 84.35 203.5 79.41C203.5 75.25 204.627 71.48 206.88 68.1C209.22 64.6333 212.6 61.9033 217.02 59.91C221.527 57.9167 226.857 56.92 233.01 56.92C242.11 56.92 249.26 59.1733 254.46 63.68C259.747 68.1867 262.78 74.1667 263.56 81.62H243.02C242.673 79.1067 241.547 77.1133 239.64 75.64C237.82 74.1667 235.393 73.43 232.36 73.43C229.76 73.43 227.767 73.95 226.38 74.99C224.993 75.9433 224.3 77.2867 224.3 79.02C224.3 81.1 225.383 82.66 227.55 83.7C229.803 84.74 233.27 85.78 237.95 86.82C243.323 88.2067 247.7 89.5933 251.08 90.98C254.46 92.28 257.407 94.4467 259.92 97.48C262.52 100.427 263.863 104.413 263.95 109.44C263.95 113.687 262.737 117.5 260.31 120.88C257.97 124.173 254.547 126.773 250.04 128.68C245.62 130.587 240.463 131.54 234.57 131.54ZM349.18 57.96V130.5H326.95V120.62C324.697 123.827 321.62 126.427 317.72 128.42C313.907 130.327 309.66 131.28 304.98 131.28C299.434 131.28 294.537 130.067 290.29 127.64C286.044 125.127 282.75 121.53 280.41 116.85C278.07 112.17 276.9 106.667 276.9 100.34V57.96H299V97.35C299 102.203 300.257 105.973 302.77 108.66C305.284 111.347 308.664 112.69 312.91 112.69C317.244 112.69 320.667 111.347 323.18 108.66C325.694 105.973 326.95 102.203 326.95 97.35V57.96H349.18ZM387.378 70.05C389.978 66.0633 393.228 62.9433 397.128 60.69C401.028 58.35 405.361 57.18 410.128 57.18V80.71H404.018C398.471 80.71 394.311 81.9233 391.538 84.35C388.765 86.69 387.378 90.85 387.378 96.83V130.5H365.148V57.96H387.378V70.05ZM442.983 70.05C445.583 66.0633 448.833 62.9433 452.733 60.69C456.633 58.35 460.967 57.18 465.733 57.18V80.71H459.623C454.077 80.71 449.917 81.9233 447.143 84.35C444.37 86.69 442.983 90.85 442.983 96.83V130.5H420.753V57.96H442.983V70.05ZM509.379 131.54C502.272 131.54 495.859 130.023 490.139 126.99C484.505 123.957 480.042 119.623 476.749 113.99C473.542 108.357 471.939 101.77 471.939 94.23C471.939 86.7767 473.585 80.2333 476.879 74.6C480.172 68.88 484.679 64.5033 490.399 61.47C496.119 58.4367 502.532 56.92 509.639 56.92C516.745 56.92 523.159 58.4367 528.879 61.47C534.599 64.5033 539.105 68.88 542.399 74.6C545.692 80.2333 547.339 86.7767 547.339 94.23C547.339 101.683 545.649 108.27 542.269 113.99C538.975 119.623 534.426 123.957 528.619 126.99C522.899 130.023 516.486 131.54 509.379 131.54ZM509.379 112.3C513.625 112.3 517.222 110.74 520.169 107.62C523.202 104.5 524.719 100.037 524.719 94.23C524.719 88.4233 523.245 83.96 520.299 80.84C517.439 77.72 513.885 76.16 509.639 76.16C505.305 76.16 501.709 77.72 498.849 80.84C495.989 83.8733 494.559 88.3367 494.559 94.23C494.559 100.037 495.945 104.5 498.719 107.62C501.579 110.74 505.132 112.3 509.379 112.3ZM630.762 57.96V130.5H608.532V120.62C606.279 123.827 603.202 126.427 599.302 128.42C595.489 130.327 591.242 131.28 586.562 131.28C581.016 131.28 576.119 130.067 571.872 127.64C567.626 125.127 564.332 121.53 561.992 116.85C559.652 112.17 558.482 106.667 558.482 100.34V57.96H580.582V97.35C580.582 102.203 581.839 105.973 584.352 108.66C586.866 111.347 590.246 112.69 594.492 112.69C598.826 112.69 602.249 111.347 604.762 108.66C607.276 105.973 608.532 102.203 608.532 97.35V57.96H630.762ZM690.93 57.18C699.423 57.18 706.183 59.9533 711.21 65.5C716.323 70.96 718.88 78.5 718.88 88.12V130.5H696.78V91.11C696.78 86.2567 695.523 82.4867 693.01 79.8C690.497 77.1133 687.117 75.77 682.87 75.77C678.623 75.77 675.243 77.1133 672.73 79.8C670.217 82.4867 668.96 86.2567 668.96 91.11V130.5H646.73V57.96H668.96V67.58C671.213 64.3733 674.247 61.86 678.06 60.04C681.873 58.1333 686.163 57.18 690.93 57.18ZM729.908 94.1C729.908 86.6467 731.294 80.1033 734.068 74.47C736.928 68.8367 740.784 64.5033 745.638 61.47C750.491 58.4367 755.908 56.92 761.888 56.92C766.654 56.92 770.988 57.9167 774.888 59.91C778.874 61.9033 781.994 64.59 784.248 67.97V34.3H806.478V130.5H784.248V120.1C782.168 123.567 779.178 126.34 775.278 128.42C771.464 130.5 767.001 131.54 761.888 131.54C755.908 131.54 750.491 130.023 745.638 126.99C740.784 123.87 736.928 119.493 734.068 113.86C731.294 108.14 729.908 101.553 729.908 94.1ZM784.248 94.23C784.248 88.6833 782.688 84.3067 779.568 81.1C776.534 77.8933 772.808 76.29 768.388 76.29C763.968 76.29 760.198 77.8933 757.078 81.1C754.044 84.22 752.528 88.5533 752.528 94.1C752.528 99.6467 754.044 104.067 757.078 107.36C760.198 110.567 763.968 112.17 768.388 112.17C772.808 112.17 776.534 110.567 779.568 107.36C782.688 104.153 784.248 99.7767 784.248 94.23Z"/></g></svg>
+        <svg class="mark badge surround" viewBox="0 0 815 169" role="img" aria-label="Surround sound"><mask id="h-cut-surround" maskUnits="userSpaceOnUse" x="0" y="0" width="815" height="169"><g style="stroke:none"><circle cx="50.68" cy="61.25" r="50.68" fill="white"/><circle cx="118.32" cy="51.51" r="50.68" fill="white"/><circle cx="92.48" cy="117.49" r="50.68" fill="white"/><polygon points="50.68,61.25 118.32,51.51 92.48,117.49" fill="white"/><circle cx="60.28" cy="69.86" r="36.28" fill="black"/><circle cx="108.72" cy="62.88" r="36.28" fill="black"/><circle cx="90.21" cy="110.12" r="36.28" fill="black"/><polygon points="60.28,69.86 108.72,62.88 90.21,110.12" fill="black"/><circle cx="68.69" cy="74.63" r="23.69" fill="white"/><circle cx="100.31" cy="70.08" r="23.69" fill="white"/><circle cx="88.23" cy="100.92" r="23.69" fill="white"/><polygon points="68.69,74.63 100.31,70.08 88.23,100.92" fill="white"/><path d="M234.57 131.54C228.243 131.54 222.61 130.457 217.67 128.29C212.73 126.123 208.83 123.177 205.97 119.45C203.11 115.637 201.507 111.39 201.16 106.71H223.13C223.39 109.223 224.56 111.26 226.64 112.82C228.72 114.38 231.277 115.16 234.31 115.16C237.083 115.16 239.207 114.64 240.68 113.6C242.24 112.473 243.02 111.043 243.02 109.31C243.02 107.23 241.937 105.713 239.77 104.76C237.603 103.72 234.093 102.593 229.24 101.38C224.04 100.167 219.707 98.91 216.24 97.61C212.773 96.2233 209.783 94.1 207.27 91.24C204.757 88.2933 203.5 84.35 203.5 79.41C203.5 75.25 204.627 71.48 206.88 68.1C209.22 64.6333 212.6 61.9033 217.02 59.91C221.527 57.9167 226.857 56.92 233.01 56.92C242.11 56.92 249.26 59.1733 254.46 63.68C259.747 68.1867 262.78 74.1667 263.56 81.62H243.02C242.673 79.1067 241.547 77.1133 239.64 75.64C237.82 74.1667 235.393 73.43 232.36 73.43C229.76 73.43 227.767 73.95 226.38 74.99C224.993 75.9433 224.3 77.2867 224.3 79.02C224.3 81.1 225.383 82.66 227.55 83.7C229.803 84.74 233.27 85.78 237.95 86.82C243.323 88.2067 247.7 89.5933 251.08 90.98C254.46 92.28 257.407 94.4467 259.92 97.48C262.52 100.427 263.863 104.413 263.95 109.44C263.95 113.687 262.737 117.5 260.31 120.88C257.97 124.173 254.547 126.773 250.04 128.68C245.62 130.587 240.463 131.54 234.57 131.54ZM349.18 57.96V130.5H326.95V120.62C324.697 123.827 321.62 126.427 317.72 128.42C313.907 130.327 309.66 131.28 304.98 131.28C299.434 131.28 294.537 130.067 290.29 127.64C286.044 125.127 282.75 121.53 280.41 116.85C278.07 112.17 276.9 106.667 276.9 100.34V57.96H299V97.35C299 102.203 300.257 105.973 302.77 108.66C305.284 111.347 308.664 112.69 312.91 112.69C317.244 112.69 320.667 111.347 323.18 108.66C325.694 105.973 326.95 102.203 326.95 97.35V57.96H349.18ZM387.378 70.05C389.978 66.0633 393.228 62.9433 397.128 60.69C401.028 58.35 405.361 57.18 410.128 57.18V80.71H404.018C398.471 80.71 394.311 81.9233 391.538 84.35C388.765 86.69 387.378 90.85 387.378 96.83V130.5H365.148V57.96H387.378V70.05ZM442.983 70.05C445.583 66.0633 448.833 62.9433 452.733 60.69C456.633 58.35 460.967 57.18 465.733 57.18V80.71H459.623C454.077 80.71 449.917 81.9233 447.143 84.35C444.37 86.69 442.983 90.85 442.983 96.83V130.5H420.753V57.96H442.983V70.05ZM509.379 131.54C502.272 131.54 495.859 130.023 490.139 126.99C484.505 123.957 480.042 119.623 476.749 113.99C473.542 108.357 471.939 101.77 471.939 94.23C471.939 86.7767 473.585 80.2333 476.879 74.6C480.172 68.88 484.679 64.5033 490.399 61.47C496.119 58.4367 502.532 56.92 509.639 56.92C516.745 56.92 523.159 58.4367 528.879 61.47C534.599 64.5033 539.105 68.88 542.399 74.6C545.692 80.2333 547.339 86.7767 547.339 94.23C547.339 101.683 545.649 108.27 542.269 113.99C538.975 119.623 534.426 123.957 528.619 126.99C522.899 130.023 516.486 131.54 509.379 131.54ZM509.379 112.3C513.625 112.3 517.222 110.74 520.169 107.62C523.202 104.5 524.719 100.037 524.719 94.23C524.719 88.4233 523.245 83.96 520.299 80.84C517.439 77.72 513.885 76.16 509.639 76.16C505.305 76.16 501.709 77.72 498.849 80.84C495.989 83.8733 494.559 88.3367 494.559 94.23C494.559 100.037 495.945 104.5 498.719 107.62C501.579 110.74 505.132 112.3 509.379 112.3ZM630.762 57.96V130.5H608.532V120.62C606.279 123.827 603.202 126.427 599.302 128.42C595.489 130.327 591.242 131.28 586.562 131.28C581.016 131.28 576.119 130.067 571.872 127.64C567.626 125.127 564.332 121.53 561.992 116.85C559.652 112.17 558.482 106.667 558.482 100.34V57.96H580.582V97.35C580.582 102.203 581.839 105.973 584.352 108.66C586.866 111.347 590.246 112.69 594.492 112.69C598.826 112.69 602.249 111.347 604.762 108.66C607.276 105.973 608.532 102.203 608.532 97.35V57.96H630.762ZM690.93 57.18C699.423 57.18 706.183 59.9533 711.21 65.5C716.323 70.96 718.88 78.5 718.88 88.12V130.5H696.78V91.11C696.78 86.2567 695.523 82.4867 693.01 79.8C690.497 77.1133 687.117 75.77 682.87 75.77C678.623 75.77 675.243 77.1133 672.73 79.8C670.217 82.4867 668.96 86.2567 668.96 91.11V130.5H646.73V57.96H668.96V67.58C671.213 64.3733 674.247 61.86 678.06 60.04C681.873 58.1333 686.163 57.18 690.93 57.18ZM729.908 94.1C729.908 86.6467 731.294 80.1033 734.068 74.47C736.928 68.8367 740.784 64.5033 745.638 61.47C750.491 58.4367 755.908 56.92 761.888 56.92C766.654 56.92 770.988 57.9167 774.888 59.91C778.874 61.9033 781.994 64.59 784.248 67.97V34.3H806.478V130.5H784.248V120.1C782.168 123.567 779.178 126.34 775.278 128.42C771.464 130.5 767.001 131.54 761.888 131.54C755.908 131.54 750.491 130.023 745.638 126.99C740.784 123.87 736.928 119.493 734.068 113.86C731.294 108.14 729.908 101.553 729.908 94.1ZM784.248 94.23C784.248 88.6833 782.688 84.3067 779.568 81.1C776.534 77.8933 772.808 76.29 768.388 76.29C763.968 76.29 760.198 77.8933 757.078 81.1C754.044 84.22 752.528 88.5533 752.528 94.1C752.528 99.6467 754.044 104.067 757.078 107.36C760.198 110.567 763.968 112.17 768.388 112.17C772.808 112.17 776.534 110.567 779.568 107.36C782.688 104.153 784.248 99.7767 784.248 94.23Z" fill="white"/></g></mask><rect class="solid" width="815" height="169" mask="url(#h-cut-surround)"/></svg>
       </li>
       <li title="Ask AI">
-        <svg class="mark badge ask" viewBox="0 0 439 169" role="img" aria-label="Ask AI"><g class="solid"><path d="M82.0306 168.26C80.6237 167.955 78.7081 167.432 76.4749 166.744C73.6207 165.865 68.6271 163.541 65.6684 161.714C56.7457 156.204 46.7559 142.966 43.6521 132.539C42.3316 128.102 41.938 124.533 42.0172 117.715C42.0926 111.236 41.9585 110.961 38.446 110.379C37.6853 110.253 33.3062 108.991 32.5065 108.668C28.0741 106.875 26.2735 106.008 23.871 104.509C17.7577 100.693 10.9905 93.7946 6.99619 87.3073C-1.08394 74.1839 -2.27147 55.7675 3.9887 40.6665C4.55851 39.292 6.42437 35.4686 6.68612 35.1391C6.75808 35.0485 7.02202 34.604 7.27268 34.1512C7.66017 33.4512 9.44418 30.7153 9.84947 30.1995C15.4477 23.075 20.5346 18.7221 27.4105 15.1724C29.4681 14.1101 33.8523 12.3047 34.8988 12.0886C35.0349 12.0606 35.6289 11.8833 36.2187 11.6947C40.2557 10.4043 47.3023 9.41032 52.0572 9.46054C56.1366 9.50365 61.9359 10.1206 64.266 10.7594C68.7593 11.9913 71.0683 13.0258 76.3278 16.1639C79.8088 18.2408 79.2466 18.3441 82.6264 15.0069C85.7642 11.9088 86.1565 11.556 88.1888 10.0049C91.8744 7.19188 94.3245 5.77084 99.6239 3.37266C101.353 2.59025 107.32 0.869025 109.402 0.551841C109.758 0.497625 110.346 0.373903 110.709 0.276841C112.168 -0.113244 125.292 -0.0828249 127.61 0.315957C145.482 3.39117 160.6 16.5695 166.33 34.0688C168.496 40.6835 168.897 43.1003 168.988 50.098C169.088 57.7682 168.582 61.2935 166.477 67.5768C164 74.9743 160.469 80.7619 154.657 86.9516C151.773 90.0228 146.467 93.9775 142.716 95.8509C140.28 97.068 140.036 97.9895 141.224 101.502C141.628 102.697 141.998 103.852 142.045 104.068C142.092 104.284 142.353 105.422 142.625 106.598C147.614 128.184 138.162 149.858 118.259 162.47C115.051 164.502 110.402 166.4 105.347 167.741C101.967 168.638 89 169.774 82.0306 168.26ZM99.0777 152.461C119.2 149.297 132.494 129.324 127.782 109.337C126.327 103.16 125.196 101.994 120.593 101.922C111.383 101.776 109.071 89.7092 117.705 86.8471C118.554 86.5659 118.799 86.5257 120.691 86.3595C123.521 86.1108 125.494 85.8699 126.795 85.614C134.717 84.0566 142.7 79.0854 147.431 72.7636C150.537 68.6129 153.411 62.4431 154.104 58.4383C154.159 58.1213 154.343 57.084 154.514 56.1331C156.338 45.9868 152.409 34.0229 144.65 26.0948C142.645 24.0463 137.69 20.0729 137.14 20.0729C137.094 20.0729 136.622 19.8292 136.091 19.5314C134.004 18.3598 130.174 16.9415 127.95 16.5166C127.723 16.4733 127.018 16.3345 126.383 16.2082C123.625 15.6599 119.583 15.5287 116.484 15.8868C112.841 16.3078 109.63 17.1286 106.255 18.5019C98.9725 21.4647 92.6768 27.2284 89.341 33.9865C86.91 38.9116 86.0276 42.6983 85.4656 50.617C84.9042 58.5272 77.0556 61.7555 71.7212 56.2705C69.4937 53.9801 69.2005 50.1465 70.5457 40.9022C70.6379 40.2682 70.9736 38.6381 71.2915 37.2797C72.3088 32.9336 72.26 32.6004 70.4307 31.4006C68.6415 30.2272 66.1688 28.9732 63.5236 27.8978C51.208 22.8909 33.5267 27.3395 25.05 37.5778C24.4359 38.3194 23.8946 38.9633 23.847 39.0086C23.5512 39.29 22.7253 40.5267 21.7463 42.1539C19.0031 46.7135 17.8021 50.3628 16.7665 57.2857C15.7736 63.9223 17.6632 72.8333 21.3782 79.0342C28.2992 90.5863 39.9176 96.7215 53.1296 95.8009C57.9436 95.4655 61.2642 94.5775 66.3741 92.259C66.853 92.0417 67.2772 91.8639 67.3167 91.8639C67.3563 91.8639 68.2277 91.4645 69.2531 90.9762C71.5522 89.8816 72.6135 89.5587 73.9129 89.5587C79.7941 89.5587 83.6598 95.9223 81.0008 101.227C79.888 103.447 77.8691 104.978 73.2577 107.1C71.8321 107.756 68.3425 108.956 66.0543 109.577C62.3287 110.589 62.057 110.676 61.4444 111.06C57.8714 113.296 58.5765 125.455 62.7598 133.745C63.5303 135.272 65.435 138.488 65.7483 138.792C65.7951 138.837 66.2654 139.445 66.7935 140.142C70.9487 145.631 79.3872 150.486 87.4947 152.054C91.1465 152.76 96.0775 152.933 99.0777 152.461Z"/><rect x="15" y="25" width="82" height="71"/><rect x="90" y="15" width="62" height="70"/><rect x="98" y="31" width="62" height="41"/><rect x="75" y="75" width="62" height="66"/><rect x="58" y="106" width="60" height="39"/><rect x="64" y="116" width="60" height="39"/><path d="M200.64 94.1C200.64 86.6467 202.027 80.1033 204.8 74.47C207.66 68.8367 211.517 64.5033 216.37 61.47C221.223 58.4367 226.64 56.92 232.62 56.92C237.733 56.92 242.197 57.96 246.01 60.04C249.91 62.12 252.9 64.85 254.98 68.23V57.96H277.21V130.5H254.98V120.23C252.813 123.61 249.78 126.34 245.88 128.42C242.067 130.5 237.603 131.54 232.49 131.54C226.597 131.54 221.223 130.023 216.37 126.99C211.517 123.87 207.66 119.493 204.8 113.86C202.027 108.14 200.64 101.553 200.64 94.1ZM254.98 94.23C254.98 88.6833 253.42 84.3067 250.3 81.1C247.267 77.8933 243.54 76.29 239.12 76.29C234.7 76.29 230.93 77.8933 227.81 81.1C224.777 84.22 223.26 88.5533 223.26 94.1C223.26 99.6467 224.777 104.067 227.81 107.36C230.93 110.567 234.7 112.17 239.12 112.17C243.54 112.17 247.267 110.567 250.3 107.36C253.42 104.153 254.98 99.7767 254.98 94.23ZM322.802 131.54C316.476 131.54 310.842 130.457 305.902 128.29C300.962 126.123 297.062 123.177 294.202 119.45C291.342 115.637 289.739 111.39 289.392 106.71H311.362C311.622 109.223 312.792 111.26 314.872 112.82C316.952 114.38 319.509 115.16 322.542 115.16C325.316 115.16 327.439 114.64 328.912 113.6C330.472 112.473 331.252 111.043 331.252 109.31C331.252 107.23 330.169 105.713 328.002 104.76C325.836 103.72 322.326 102.593 317.472 101.38C312.272 100.167 307.939 98.91 304.472 97.61C301.006 96.2233 298.016 94.1 295.502 91.24C292.989 88.2933 291.732 84.35 291.732 79.41C291.732 75.25 292.859 71.48 295.112 68.1C297.452 64.6333 300.832 61.9033 305.252 59.91C309.759 57.9167 315.089 56.92 321.242 56.92C330.342 56.92 337.492 59.1733 342.692 63.68C347.979 68.1867 351.012 74.1667 351.792 81.62H331.252C330.906 79.1067 329.779 77.1133 327.872 75.64C326.052 74.1667 323.626 73.43 320.592 73.43C317.992 73.43 315.999 73.95 314.612 74.99C313.226 75.9433 312.532 77.2867 312.532 79.02C312.532 81.1 313.616 82.66 315.782 83.7C318.036 84.74 321.502 85.78 326.182 86.82C331.556 88.2067 335.932 89.5933 339.312 90.98C342.692 92.28 345.639 94.4467 348.152 97.48C350.752 100.427 352.096 104.413 352.182 109.44C352.182 113.687 350.969 117.5 348.542 120.88C346.202 124.173 342.779 126.773 338.272 128.68C333.852 130.587 328.696 131.54 322.802 131.54ZM410.113 130.5L388.013 100.08V130.5H365.783V34.3H388.013V87.47L409.983 57.96H437.413L407.253 94.36L437.673 130.5H410.113Z"/></g></svg>
+        <svg class="mark badge ask" viewBox="0 0 439 169" role="img" aria-label="Ask AI"><mask id="h-cut-ask" maskUnits="userSpaceOnUse" x="0" y="0" width="439" height="169"><g style="stroke:none"><circle cx="50.68" cy="61.25" r="50.68" fill="white"/><circle cx="118.32" cy="51.51" r="50.68" fill="white"/><circle cx="92.48" cy="117.49" r="50.68" fill="white"/><polygon points="50.68,61.25 118.32,51.51 92.48,117.49" fill="white"/><circle cx="62.5" cy="76.5" r="12.5" fill="black"/><circle cx="118.5" cy="51.5" r="12.5" fill="black"/><path d="M79 121.5C92 123.5 105 120.5 117 113.5C116.5 126 111 143 94 144.5C82 145.5 74.5 134 79 121.5Z" fill="black"/><path d="M200.64 94.1C200.64 86.6467 202.027 80.1033 204.8 74.47C207.66 68.8367 211.517 64.5033 216.37 61.47C221.223 58.4367 226.64 56.92 232.62 56.92C237.733 56.92 242.197 57.96 246.01 60.04C249.91 62.12 252.9 64.85 254.98 68.23V57.96H277.21V130.5H254.98V120.23C252.813 123.61 249.78 126.34 245.88 128.42C242.067 130.5 237.603 131.54 232.49 131.54C226.597 131.54 221.223 130.023 216.37 126.99C211.517 123.87 207.66 119.493 204.8 113.86C202.027 108.14 200.64 101.553 200.64 94.1ZM254.98 94.23C254.98 88.6833 253.42 84.3067 250.3 81.1C247.267 77.8933 243.54 76.29 239.12 76.29C234.7 76.29 230.93 77.8933 227.81 81.1C224.777 84.22 223.26 88.5533 223.26 94.1C223.26 99.6467 224.777 104.067 227.81 107.36C230.93 110.567 234.7 112.17 239.12 112.17C243.54 112.17 247.267 110.567 250.3 107.36C253.42 104.153 254.98 99.7767 254.98 94.23ZM322.802 131.54C316.476 131.54 310.842 130.457 305.902 128.29C300.962 126.123 297.062 123.177 294.202 119.45C291.342 115.637 289.739 111.39 289.392 106.71H311.362C311.622 109.223 312.792 111.26 314.872 112.82C316.952 114.38 319.509 115.16 322.542 115.16C325.316 115.16 327.439 114.64 328.912 113.6C330.472 112.473 331.252 111.043 331.252 109.31C331.252 107.23 330.169 105.713 328.002 104.76C325.836 103.72 322.326 102.593 317.472 101.38C312.272 100.167 307.939 98.91 304.472 97.61C301.006 96.2233 298.016 94.1 295.502 91.24C292.989 88.2933 291.732 84.35 291.732 79.41C291.732 75.25 292.859 71.48 295.112 68.1C297.452 64.6333 300.832 61.9033 305.252 59.91C309.759 57.9167 315.089 56.92 321.242 56.92C330.342 56.92 337.492 59.1733 342.692 63.68C347.979 68.1867 351.012 74.1667 351.792 81.62H331.252C330.906 79.1067 329.779 77.1133 327.872 75.64C326.052 74.1667 323.626 73.43 320.592 73.43C317.992 73.43 315.999 73.95 314.612 74.99C313.226 75.9433 312.532 77.2867 312.532 79.02C312.532 81.1 313.616 82.66 315.782 83.7C318.036 84.74 321.502 85.78 326.182 86.82C331.556 88.2067 335.932 89.5933 339.312 90.98C342.692 92.28 345.639 94.4467 348.152 97.48C350.752 100.427 352.096 104.413 352.182 109.44C352.182 113.687 350.969 117.5 348.542 120.88C346.202 124.173 342.779 126.773 338.272 128.68C333.852 130.587 328.696 131.54 322.802 131.54ZM410.113 130.5L388.013 100.08V130.5H365.783V34.3H388.013V87.47L409.983 57.96H437.413L407.253 94.36L437.673 130.5H410.113Z" fill="white"/></g></mask><rect class="solid" width="439" height="169" mask="url(#h-cut-ask)"/></svg>
       </li>
       <li title="Subtitles, synced automatically">
         <svg class="mark badge" viewBox="0 0 296 169" role="img" aria-label="Subtitles"><rect x="6" y="6" width="284" height="157" rx="26" style="stroke-width:12"/><path class="solid" d="M39 84.7C39 74.3 41.25 65.05 45.75 56.95C50.25 48.75 56.5 42.4 64.5 37.9C72.6001 33.3 81.75 31 91.9501 31C104.45 31 115.15 34.3 124.05 40.9C132.95 47.5 138.9 56.5 141.9 67.9H113.7C111.6 63.5 108.6 60.15 104.7 57.85C100.9 55.55 96.5501 54.4 91.6501 54.4C83.75 54.4 77.3501 57.15 72.4501 62.65C67.5501 68.15 65.1 75.5 65.1 84.7C65.1 93.9 67.5501 101.25 72.4501 106.75C77.3501 112.25 83.75 115 91.6501 115C96.5501 115 100.9 113.85 104.7 111.55C108.6 109.25 111.6 105.9 113.7 101.5H141.9C138.9 112.9 132.95 121.9 124.05 128.5C115.15 135 104.45 138.25 91.9501 138.25C81.75 138.25 72.6001 136 64.5 131.5C56.5 126.9 50.25 120.55 45.75 112.45C41.25 104.35 39 95.1 39 84.7ZM153.258 84.7C153.258 74.3 155.508 65.05 160.008 56.95C164.508 48.75 170.758 42.4 178.758 37.9C186.858 33.3 196.008 31 206.208 31C218.708 31 229.408 34.3 238.308 40.9C247.208 47.5 253.158 56.5 256.158 67.9H227.958C225.858 63.5 222.858 60.15 218.958 57.85C215.158 55.55 210.808 54.4 205.908 54.4C198.008 54.4 191.608 57.15 186.708 62.65C181.808 68.15 179.358 75.5 179.358 84.7C179.358 93.9 181.808 101.25 186.708 106.75C191.608 112.25 198.008 115 205.908 115C210.808 115 215.158 113.85 218.958 111.55C222.858 109.25 225.858 105.9 227.958 101.5H256.158C253.158 112.9 247.208 121.9 238.308 128.5C229.408 135 218.708 138.25 206.208 138.25C196.008 138.25 186.858 136 178.758 131.5C170.758 126.9 164.508 120.55 160.008 112.45C155.508 104.35 153.258 95.1 153.258 84.7Z"/></svg>
@@ -617,15 +933,17 @@
       <span data-tip="android"><b>First time?</b>Open the file, allow <em>install unknown apps</em> if asked, then tap <em>Install</em>.</span>
       <span data-tip="windows"><b>First time?</b>If Windows warns you, choose <em>More info</em>, then <em>Run anyway</em>.</span>
     </div>
+    <div class="stub" aria-hidden="true"><span>ADMIT ONE</span></div>
+    </div>
   </div>
 
-  <p class="credits">Posters by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </main>
 
 <section class="tv" id="tv" aria-labelledby="tv-title">
   <div class="tvcard card">
     <div>
-      <h2 id="tv-title"><img src="assets/wordmark.svg" width="332" height="170" alt="Popcorn"> on your TV</h2>
+      <span class="tv-sticker" aria-hidden="true">Big screen</span>
+      <h2 id="tv-title"><img src="assets/wordmark.svg" width="332" height="170" alt="Popcorn"> <span class="raised">on your TV</span></h2>
       <p class="kinds">Android TV, Google TV and Fire TV.</p>
       <div class="get">
       <a class="first" data-tv-get href="https://github.com/popcorn-organization/popcorn/releases/latest/download/Popcorn-Android-TV.apk">
@@ -648,6 +966,9 @@
           <button class="copy" type="button" data-copy="popcorn-organization.github.io/popcorn/tv">Copy</button>
         </span></li>
     </ol>
+    <svg class="tv-burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4 112 52 146 16 140 66 188 46 160 88 198 100 160 112 188 154 140 134 146 184 112 148 100 196 88 148 54 184 60 134 12 154 40 112 2 100 40 88 12 46 60 66 54 16 88 52Z" fill="#ffe53b" stroke="#17121f" stroke-width="5" stroke-linejoin="round"/></svg>
+    <svg class="tv-spark one" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6C54 37 63 46 94 50C63 54 54 63 50 94C46 63 37 54 6 50C37 46 46 37 50 6Z" fill="#fff"/></svg>
+    <svg class="tv-spark two" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6C54 37 63 46 94 50C63 54 54 63 50 94C46 63 37 54 6 50C37 46 46 37 50 6Z" fill="#fff"/></svg>
   </div>
 </section>
 
@@ -656,7 +977,7 @@
   <p>Posters and film details by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming info by <a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a>.</p>
 </footer>
 
-<script src="assets/nav.js?v=2"></script>
+<script src="assets/nav.js?v=5"></script>
 <script>
 (function () {
   // This week's trending posters, the wall behind the logo.
@@ -738,7 +1059,7 @@
   function fit() {
     var cs = getComputedStyle(lobby);
     var room = lobby.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-      - credits.offsetHeight - 12;
+      - (credits ? credits.offsetHeight : 0) - 12;
     var need = marquee.offsetHeight;
     var s = need > room && room > 0 ? room / need : 1;
     marquee.style.transform = s < 1 ? "scale(" + s.toFixed(4) + ")" : "";
@@ -746,27 +1067,20 @@
     marquee.style.transformOrigin = portrait ? "50% 50%" : "0 50%";
   }
 
-  // The words' real width (the widest line, button row included) and the
-  // scrollbar's, for the equal gaps either side on wide screens.
+  // The ticket's width and the scrollbar's, for the equal gaps either side
+  // on wide screens.
   var root = document.documentElement;
+  var pass = document.querySelector("[data-pass]");
   function measure() {
     var sb = Math.max(0, window.innerWidth - root.clientWidth) + "px";
     if (root.style.getPropertyValue("--sb") !== sb) root.style.setProperty("--sb", sb);
-    var l = Infinity, r = -Infinity;
-    function add(b) { if (b.width > 0 && b.height > 0) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }
-    var walk = document.createTreeWalker(marquee, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      if (!walk.currentNode.textContent.trim()) continue;
-      var range = document.createRange();
-      range.selectNodeContents(walk.currentNode);
-      Array.prototype.forEach.call(range.getClientRects(), add);
-    }
-    marquee.querySelectorAll("a, img, svg").forEach(function (e) { add(e.getBoundingClientRect()); });
-    if (r <= l) return;
-    var words = Math.ceil(r - l);
+    // The ticket's width, untilted (offsetWidth ignores the tilt).
+    var words = pass.offsetWidth;
+    if (!words) return;
     var now = parseFloat(root.style.getPropertyValue("--words")) || 0;
     if (Math.abs(words - now) > 1) root.style.setProperty("--words", words + "px");
   }
+
 
   function place() {
     fit();
@@ -823,11 +1137,8 @@
   });
 
   var tvSection = document.getElementById("tv");
-  function scrollToTv(smooth) {
-    var y = tvSection.getBoundingClientRect().top + window.scrollY;
-    try { window.scrollTo({ top: y, behavior: smooth ? "smooth" : "instant" }); }
-    catch (e) { window.scrollTo(0, y); }
-  }
+  // (glideTo, in nav.js: through the smooth scrolling when it's on)
+  function scrollToTv(smooth) { glideTo(tvSection, smooth); }
   // The TV button: a glide down to the TV section.
   document.querySelector('[data-os="tv"]').addEventListener("click", function (e) {
     e.preventDefault();

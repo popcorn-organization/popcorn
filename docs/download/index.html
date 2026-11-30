@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Download Popcorn</title>
 <meta name="description" content="Download Popcorn for Android, Windows, Android TV, Google TV and Fire TV. Free, no sign-up, no ads.">
-<meta name="theme-color" content="#0b0a09">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#fdedad">
+<meta name="color-scheme" content="light">
 <meta property="og:title" content="Download Popcorn">
 <meta property="og:description" content="Free for Android, Windows and TV. No sign-up, no ads.">
 <meta property="og:image" content="https://popcorn-organization.github.io/popcorn/assets/share.jpg">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=6">
-<link rel="stylesheet" href="../assets/ui.css?v=6">
+<link rel="stylesheet" href="../assets/ui.css?v=8">
 <style>
   /* The three devices as glass cards side by side (stacked on phones):
      each its icon, name, what it runs on, the first-time tip and the
@@ -69,6 +69,7 @@
   @media (min-width: 900px) { .tvcard { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
   @media (max-width: 560px) { .tvcard .get a { width: 100%; justify-content: center; } }
 </style>
+<link rel="stylesheet" href="../assets/cream.css?v=9">
 </head>
 <body>
 
@@ -79,7 +80,6 @@
   <symbol id="i-tv" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6v1.5h3a.75.75 0 0 1 0 1.5H7a.75.75 0 0 1 0-1.5h3V18H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 1.5a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h16a.5.5 0 0 0 .5-.5V7a.5.5 0 0 0-.5-.5H4z"/></symbol>
 </svg>
 
-<div class="backdrop" aria-hidden="true"><div class="wall" data-wall></div><div class="frost"></div></div>
 
 <div class="band">
   <header class="top">
@@ -88,7 +88,7 @@
   </header>
   <div class="wrap">
     <div class="intro">
-      <h1>Download <span>Popcorn</span></h1>
+      <h1>Download <span class="wordmark" role="img" aria-label="Popcorn"></span></h1>
       <p>Free. No sign-up. No ads. Pick your device.</p>
       <p class="version" data-version></p>
     </div>
@@ -123,7 +123,8 @@
 <main class="wrap">
   <section class="tvcard card tint" id="tv" data-rise>
     <div>
-      <h2><img class="word" src="../assets/wordmark.svg" width="332" height="170" alt="Popcorn"> on your TV</h2>
+      <span class="tv-sticker" aria-hidden="true">Big screen</span>
+      <h2><img class="word" src="../assets/wordmark.svg" width="332" height="170" alt="Popcorn"> <span class="raised">on your TV</span></h2>
       <p class="kind">Android TV, Google TV and Fire TV.</p>
       <p class="after">After that, updates come from inside Popcorn. Or download the TV file to install it another way:</p>
       <div class="get"><a class="second" href="https://github.com/popcorn-organization/popcorn/releases/latest/download/Popcorn-Android-TV.apk"><svg><use href="#i-tv"/></svg><span><strong>Download for TV</strong><small data-size="tv"></small></span></a></div>
@@ -186,7 +187,7 @@
   // See the steps: down to the TV card.
   document.querySelector('[data-os="tv"]').addEventListener("click", function (e) {
     e.preventDefault();
-    document.getElementById("tv").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    glideTo(document.getElementById("tv"), !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   });
 
   // Copy the TV address.
@@ -211,7 +212,6 @@
   });
 })();
 </script>
-<script src="../assets/wall.js?v=1"></script>
-<script src="../assets/nav.js?v=2"></script>
+<script src="../assets/nav.js?v=5"></script>
 </body>
 </html>
