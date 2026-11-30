@@ -121,16 +121,22 @@
   @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   /* As on the app's welcome screen: the wall frosted over, with the icon's
      silhouette cut out of the frost so the posters move through it sharp. */
+  /* Wide screens: one gap left of the words, the same between the words and
+     the icon, and the same again right of the icon, so both sides of the
+     page match (it was the words centred left of an icon at 73% across, so
+     the left and right edges came out different). Never nearer the edge
+     than 6vw, never more than 240px. --words is the words' real width and
+     --sb the scrollbar's, both measured by the script below. */
   .lobby {
     --logo: min(46vw, calc(80 * var(--vh)));
-    --logo-x: calc(73vw - var(--logo) / 2);
+    --w: calc(100vw - var(--sb, 0px));
+    --gap: max(6vw, min(calc((var(--w) - var(--logo) - var(--words, 560px)) / 3), 240px));
+    --logo-x: calc(var(--w) - max(var(--gap), env(safe-area-inset-right, 0px)) - var(--logo));
     --logo-y: calc(calc(50 * var(--vh)) - var(--logo) / 2);
   }
-  /* Wide screens: the words centred in the space left of the icon (about
-     480px of them), not pushed to the edge; never nearer the edge than 6vw. */
   @media (orientation: landscape) {
     .lobby {
-      padding-left: max(6vw, min(calc((var(--logo-x) - 560px) / 2), 240px), env(safe-area-inset-left, 0px));
+      padding-left: max(var(--gap), env(safe-area-inset-left, 0px));
     }
   }
   .frost {
@@ -309,7 +315,8 @@
      as a numbered list. Lined up with the words above on wide screens. */
   .tv {
     --logo: min(46vw, calc(80 * var(--vh)));
-    --logo-x: calc(73vw - var(--logo) / 2);
+    --w: calc(100vw - var(--sb, 0px));
+    --gap: max(6vw, min(calc((var(--w) - var(--logo) - var(--words, 560px)) / 3), 240px));
     display: grid; gap: 40px clamp(48px, 7vw, 120px);
     align-items: start;
     padding-top: clamp(64px, calc(12 * var(--vh)), 140px);
@@ -367,7 +374,7 @@
   .tv .after { margin: 22px 0 0; font-size: 15px; color: var(--dim); }
   @media (orientation: landscape) {
     .tv {
-      padding-left: max(6vw, min(calc((var(--logo-x) - 560px) / 2), 240px), env(safe-area-inset-left, 0px));
+      padding-left: max(var(--gap), env(safe-area-inset-left, 0px));
     }
   }
   /* Wide screens: the heading and download on the left, under the words
@@ -739,8 +746,31 @@
     marquee.style.transformOrigin = portrait ? "50% 50%" : "0 50%";
   }
 
+  // The words' real width (the widest line, button row included) and the
+  // scrollbar's, for the equal gaps either side on wide screens.
+  var root = document.documentElement;
+  function measure() {
+    var sb = Math.max(0, window.innerWidth - root.clientWidth) + "px";
+    if (root.style.getPropertyValue("--sb") !== sb) root.style.setProperty("--sb", sb);
+    var l = Infinity, r = -Infinity;
+    function add(b) { if (b.width > 0 && b.height > 0) { l = Math.min(l, b.left); r = Math.max(r, b.right); } }
+    var walk = document.createTreeWalker(marquee, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      if (!walk.currentNode.textContent.trim()) continue;
+      var range = document.createRange();
+      range.selectNodeContents(walk.currentNode);
+      Array.prototype.forEach.call(range.getClientRects(), add);
+    }
+    marquee.querySelectorAll("a, img, svg").forEach(function (e) { add(e.getBoundingClientRect()); });
+    if (r <= l) return;
+    var words = Math.ceil(r - l);
+    var now = parseFloat(root.style.getPropertyValue("--words")) || 0;
+    if (Math.abs(words - now) > 1) root.style.setProperty("--words", words + "px");
+  }
+
   function place() {
     fit();
+    measure();
     if (!window.matchMedia("(orientation: portrait)").matches) {
       lobby.style.removeProperty("--logo-x");
       lobby.style.removeProperty("--logo-y");
