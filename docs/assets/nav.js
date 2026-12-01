@@ -100,14 +100,16 @@ function glideTo(el, smooth) {
       d.open = false;
       var closed = d.offsetHeight;
       d.open = true;
-      d.style.overflow = "hidden";
+      // Hide the answer above and below while it slides, but not at the
+      // sides, so the turning round button and its shadow are never cut.
+      d.style.clipPath = "inset(0 -16px 0 -16px)";
       var to = opening ? full : closed;
       anim = d.animate({ height: [from + "px", to + "px"] },
         { duration: Math.min(420, 180 + Math.abs(to - from) * 0.6), easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
       anim.closing = !opening;
       anim.onfinish = function () {
         if (!opening) d.open = false;
-        d.style.overflow = "";
+        d.style.clipPath = "";
         anim = null;
       };
     });
@@ -127,3 +129,38 @@ document.addEventListener("click", function (e) {
   else target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   try { history.replaceState(null, "", a.getAttribute("href")); } catch (err) {}
 });
+
+// The TV box is a neon sign: its tubes flicker on once as it comes into
+// view (.neon-on), and after that "on your TV" stutters now and then, at a
+// random moment every 8 to 20 seconds, like a loose tube (.tube-off), only
+// while the box is on screen. Off with reduced motion.
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var card = e.target;
+      card.neonSeen = e.isIntersecting;
+      if (e.isIntersecting && !card.neonLit) {
+        card.neonLit = true;
+        card.classList.add("neon-on");
+        stutterLater(card);
+      }
+    });
+  }, { threshold: 0.35 });
+  // Out, on, out, on: the times (ms) at which the tube switches, then it
+  // stays lit until the next time.
+  var pattern = [0, 90, 170, 260, 420, 500, 760, 820];
+  function stutterLater(card) {
+    setTimeout(function () {
+      var tube = card.querySelector(".raised");
+      if (tube && card.neonSeen && !document.hidden) {
+        pattern.forEach(function (t, i) {
+          setTimeout(function () { tube.classList.toggle("tube-off", i % 2 === 0); }, t);
+        });
+      }
+      stutterLater(card);
+    }, 8000 + Math.random() * 12000);
+  }
+  document.querySelectorAll(".tvcard").forEach(function (c) { io.observe(c); });
+})();

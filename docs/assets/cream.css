@@ -171,7 +171,10 @@ footer.foot .brand img { filter: brightness(0); }
   background: #ffe53b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317121f' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
   box-shadow: inset 0 0 0 2.5px #17121f, 2px 2px 0 #17121f !important;
 }
+.faq summary::after { transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease !important; }
 .faq details[open] summary::after {
+  /* the round turns 45°, so its shadow is turned back to sit bottom right */
+  box-shadow: inset 0 0 0 2.5px #17121f, 2.83px 0 0 #17121f !important;
   background: #17121f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe53b' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center / 21px no-repeat !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -227,3 +230,173 @@ footer.foot .brand img { filter: brightness(0); }
 @media (min-width: 900px) {
   .feature .shot.phone img { max-height: calc(80vh - 2 * var(--pad, 72px) - 50px); max-height: calc(80svh - 2 * var(--pad, 72px) - 50px); }
 }
+
+/* ── PLAYFUL CARDS (tools/playful.py; owner's references, 1 Dec 2026):
+   bold colour, grain, faint big stars, grid lines on the dark ones, and
+   doodles in the corners. Cards have no thick outline; a soft lit edge and
+   a soft coloured shadow instead. ── */
+:root {
+  --pc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  --pc-top-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M14 20 26 34' stroke='%2317121f' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M14 20 26 34' stroke='%23ff9ff3' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='104' cy='84' r='5' fill='%23ff9ff3'/%3E%3C/svg%3E");
+  --pc-top-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M14 20 26 34' stroke='%2317121f' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M14 20 26 34' stroke='%237b3ff2' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='104' cy='84' r='5' fill='%237b3ff2'/%3E%3C/svg%3E");
+  --pc-small-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath transform='translate(22 2) scale(0.34)' d='M50 0C53 31 69 47 100 50C69 53 53 69 50 100C47 69 31 53 0 50C31 47 47 31 50 0Z' fill='%23ffffff'/%3E%3Cpath transform='translate(4 30) scale(0.15)' d='M50 0C53 31 69 47 100 50C69 53 53 69 50 100C47 69 31 53 0 50C31 47 47 31 50 0Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  --pc-small-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath transform='translate(22 2) scale(0.34)' d='M50 0C53 31 69 47 100 50C69 53 53 69 50 100C47 69 31 53 0 50C31 47 47 31 50 0Z' fill='%23ffffff' stroke='%2317121f' stroke-width='9.4' stroke-linejoin='round'/%3E%3Cpath transform='translate(4 30) scale(0.15)' d='M50 0C53 31 69 47 100 50C69 53 53 69 50 100C47 69 31 53 0 50C31 47 47 31 50 0Z' fill='%23ffffff' stroke='%2317121f' stroke-width='21.3' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --pc-bottom-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M8 36C16 18 26 18 32 34S48 50 56 34S72 18 80 34S96 50 104 34' fill='none' stroke='%23ffe53b' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='126' cy='18' r='6' fill='%23ff9ff3'/%3E%3C/svg%3E");
+  --pc-bottom-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 60'%3E%3Cpath d='M8 36C16 18 26 18 32 34S48 50 56 34S72 18 80 34S96 50 104 34' fill='none' stroke='%237b3ff2' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='126' cy='18' r='6' fill='%2317121f'/%3E%3C/svg%3E");
+}
+.feature, .tile, .best a, .plat, .qgroup, .tvcard, .end {
+  border: 0 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 34px 60px -34px rgba(50, 20, 90, 0.55) !important;
+  --doodle-x: 30px; --doodle-y: 26px; --doodle-top: 136px; --doodle-bottom: 150px;
+}
+.best a:hover { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 40px 70px -34px rgba(50, 20, 90, 0.65) !important; }
+.feature { border-radius: 36px; }
+.feature h2, .plat h2, .tile h3, .qgroup h2, .best h3 { font-weight: 800; letter-spacing: -0.02em; }
+.feature h2 { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.04; }
+/* The pictures keep their dark edge on every colour. */
+.feature .shot { box-shadow: 0 0 0 3px #17121f, 0 30px 60px -30px rgba(10, 5, 30, 0.7); }
+/* Buttons keep their own colours on the dark cards. */
+.end .get a.first, .tvcard .get a, .tvcard .copy { color: #17121f !important; }
+/* The TV box (now a neon sign): no doodles. */
+.tvcard { --doodle-top: 0px; --doodle-bottom: 0px; }
+@media (max-width: 899px) {
+  .feature, .tile, .best a, .plat, .qgroup, .tvcard, .end { --doodle-x: 12px; --doodle-y: 12px; --doodle-top: 66px; --doodle-bottom: 76px; }
+  .feature { border-radius: 30px; }
+}
+main > .feature:nth-child(2) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-dark) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-dark) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%), #6a2ff0 !important; background-blend-mode: overlay, normal, normal, normal, normal; }
+main > .feature:nth-child(2) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+main > .feature:nth-child(2) h2 { color: var(--lime); text-shadow: 0.02em 0.02em 0 #17121f, 0.04em 0.04em 0 #ff9ff3, 0.06em 0.06em 0 #ff9ff3, 0.08em 0.08em 0 #17121f; }
+main > .feature:nth-child(3) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-light) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-light) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, radial-gradient(80% 120% at 100% 0%, #ffc4f6, transparent 60%), #ff8ff0 !important; background-blend-mode: overlay, normal, normal, normal; }
+main > .feature:nth-child(4) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-dark) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-dark) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, radial-gradient(90% 120% at 100% 0%, #7cc4ff, transparent 65%), linear-gradient(160deg, #3d7bff, #2f5ce6) !important; background-blend-mode: overlay, normal, normal, normal; }
+main > .feature:nth-child(4) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+main > .feature:nth-child(4) h2 { color: var(--lime); text-shadow: 0.02em 0.02em 0 #17121f, 0.04em 0.04em 0 #ff9ff3, 0.06em 0.06em 0 #ff9ff3, 0.08em 0.08em 0 #17121f; }
+main > .feature:nth-child(5) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-light) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-light) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, radial-gradient(80% 120% at 0% 0%, #fff6a8, transparent 60%), #ffe53b !important; background-blend-mode: overlay, normal, normal, normal; }
+main > .feature:nth-child(6) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-dark) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-dark) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #1d9a74, transparent 60%), linear-gradient(160deg, #0f6a52, #0a4a3c) !important; background-blend-mode: overlay, normal, normal, normal, normal; }
+main > .feature:nth-child(6) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+main > .feature:nth-child(6) h2 { color: var(--lime); text-shadow: 0.02em 0.02em 0 #17121f, 0.04em 0.04em 0 #ff9ff3, 0.06em 0.06em 0 #ff9ff3, 0.08em 0.08em 0 #17121f; }
+main > .feature:nth-child(7) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-light) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-light) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, radial-gradient(80% 120% at 100% 0%, #e6ff9a, transparent 60%), #c8f542 !important; background-blend-mode: overlay, normal, normal, normal; }
+main > .feature:nth-child(8) { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-dark) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-dark) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%), #6a2ff0 !important; background-blend-mode: overlay, normal, normal, normal, normal; }
+main > .feature:nth-child(8) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+main > .feature:nth-child(8) h2 { color: var(--lime); text-shadow: 0.02em 0.02em 0 #17121f, 0.04em 0.04em 0 #ff9ff3, 0.06em 0.06em 0 #ff9ff3, 0.08em 0.08em 0 #17121f; }
+.best a:nth-child(1) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #fff6a8, transparent 60%), #ffe53b !important; background-blend-mode: overlay, normal; }
+.best a:nth-child(2) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #ffc4f6, transparent 60%), #ff8ff0 !important; background-blend-mode: overlay, normal; }
+.best a:nth-child(3) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #e6ff9a, transparent 60%), #c8f542 !important; background-blend-mode: overlay, normal; }
+.best a:nth-child(4) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #d8f0ff, transparent 60%), #9fd8ff !important; background-blend-mode: overlay, normal; }
+.tiles .tile:nth-child(1) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #fff6a8, transparent 60%), #ffe53b !important; background-blend-mode: overlay, normal; }
+.tiles .tile:nth-child(2) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #ffc4f6, transparent 60%), #ff8ff0 !important; background-blend-mode: overlay, normal; }
+.tiles .tile:nth-child(3) { background: var(--pc-grain) 0 0 / 180px 180px, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%), #6a2ff0 !important; background-blend-mode: overlay, normal, normal; }
+.tiles .tile:nth-child(3) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+.tiles .tile:nth-child(4) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #d8f0ff, transparent 60%), #9fd8ff !important; background-blend-mode: overlay, normal; }
+.tiles .tile:nth-child(5) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #e6ff9a, transparent 60%), #c8f542 !important; background-blend-mode: overlay, normal; }
+.tiles .tile:nth-child(6) { background: var(--pc-grain) 0 0 / 180px 180px, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #1d9a74, transparent 60%), linear-gradient(160deg, #0f6a52, #0a4a3c) !important; background-blend-mode: overlay, normal, normal; }
+.tiles .tile:nth-child(6) { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+.plat[data-plat="windows"]:not(.this) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #d8f0ff, transparent 60%), #9fd8ff !important; background-blend-mode: overlay, normal; }
+.plat[data-plat="android"]:not(.this) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #e6ff9a, transparent 60%), #c8f542 !important; background-blend-mode: overlay, normal; }
+.plat[data-plat="tv"]:not(.this) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #ffc4f6, transparent 60%), #ff8ff0 !important; background-blend-mode: overlay, normal; }
+.plat.this { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #fff6a8, transparent 60%), #ffe53b !important; background-blend-mode: overlay, normal; }
+.qs .qgroup:nth-of-type(1) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #fff6a8, transparent 60%), #ffe53b !important; background-blend-mode: overlay, normal; }
+.qs .qgroup:nth-of-type(2) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #ffc4f6, transparent 60%), #ff8ff0 !important; background-blend-mode: overlay, normal; }
+.qs .qgroup:nth-of-type(3) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 0% 0%, #d8f0ff, transparent 60%), #9fd8ff !important; background-blend-mode: overlay, normal; }
+.qs .qgroup:nth-of-type(4) { background: var(--pc-grain) 0 0 / 180px 180px, radial-gradient(80% 120% at 100% 0%, #e6ff9a, transparent 60%), #c8f542 !important; background-blend-mode: overlay, normal; }
+.end { background: var(--pc-grain) 0 0 / 180px 180px, var(--pc-top-dark) right var(--doodle-x) top var(--doodle-y) / var(--doodle-top) no-repeat, var(--pc-bottom-dark) left var(--doodle-x) bottom var(--doodle-y) / var(--doodle-bottom) no-repeat, linear-gradient(rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, linear-gradient(90deg, rgba(255, 255, 255, 0.09) 2px, transparent 2px) 0 0 / 38px 38px, radial-gradient(90% 120% at 0% 0%, #9a5cff, transparent 60%), #6a2ff0 !important; background-blend-mode: overlay, normal, normal, normal, normal; }
+.end { --ink: #fff; --paper: #fff; --dim: rgba(255, 255, 255, 0.86); --cream: var(--lime); color: #fff; }
+/* ── The TV box as a neon sign (owner, 1 Dec 2026): a dark night-time box
+   with a glowing pink tube round its edge, "Popcorn" in pink neon and "on
+   your TV" in lime, the "Big screen" sign as a pink neon outline, the steps
+   with glowing blue edges and yellow numbers. The tubes flicker on once
+   when the box comes into view (nav.js adds .neon-on). ── */
+.tvcard {
+  --neon-pink: #ff6ef2; --neon-blue: #46f0ff; --neon-lime: #c8f542; --neon-yellow: #ffe53b;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05) 2px, transparent 2px) 0 0 / 38px 38px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 2px, transparent 2px) 0 0 / 38px 38px,
+    radial-gradient(70% 110% at 0% 0%, rgba(120, 50, 230, 0.55), transparent 62%),
+    radial-gradient(60% 90% at 100% 100%, rgba(255, 110, 242, 0.16), transparent 65%),
+    #170a36 !important;
+  border: 3px solid var(--neon-pink) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 220, 252, 0.9),
+    0 0 14px 1px rgba(255, 110, 242, 0.9),
+    0 0 46px 4px rgba(255, 110, 242, 0.45),
+    inset 0 0 36px rgba(255, 110, 242, 0.28),
+    0 40px 80px -36px rgba(40, 0, 90, 0.7) !important;
+}
+.tvcard::after { opacity: 0.12 !important; }
+.tvcard h2 img { filter: brightness(0) invert(1) drop-shadow(0 0 3px #ff9ff3) drop-shadow(0 0 10px var(--neon-pink)) drop-shadow(0 0 22px var(--neon-pink)) !important; }
+.tvcard h2 .raised { color: #f6ffdc !important; text-shadow: 0 0 3px var(--neon-lime), 0 0 10px var(--neon-lime), 0 0 24px #8fe000, 0 0 44px #8fe000 !important; }
+.tvcard .kinds { color: rgba(255, 255, 255, 0.88) !important; }
+.tvcard .after { color: rgba(255, 255, 255, 0.7) !important; }
+.tvcard .tv-sticker {
+  background: rgba(255, 110, 242, 0.08) !important; color: #ffeafd !important;
+  border: 2.5px solid var(--neon-pink) !important;
+  box-shadow: 0 0 10px var(--neon-pink), inset 0 0 8px rgba(255, 110, 242, 0.6) !important;
+  text-shadow: 0 0 6px var(--neon-pink), 0 0 14px var(--neon-pink);
+}
+.tvcard ol.stepcards > li {
+  background: rgba(8, 30, 48, 0.6) !important; color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: inset 0 0 0 2px var(--neon-blue), 0 0 14px rgba(70, 240, 255, 0.55), inset 0 0 18px rgba(70, 240, 255, 0.22) !important;
+}
+.tvcard ol.stepcards > li::before { color: #fff7b0 !important; text-shadow: 0 0 6px var(--neon-yellow), 0 0 16px var(--neon-yellow); }
+.tvcard ol.stepcards .address {
+  background: rgba(0, 18, 30, 0.85) !important; color: #fff7b0 !important;
+  box-shadow: inset 0 0 0 2px var(--neon-blue), 0 0 12px rgba(70, 240, 255, 0.55) !important;
+}
+.tvcard details.how summary, .tvcard .how summary { color: #fff7b0 !important; text-shadow: 0 0 8px rgba(255, 229, 59, 0.7); }
+/* the buttons keep their sticker look, with a pink shadow on the dark */
+.tvcard .get a, .tvcard .get a.first { background: #fff !important; color: #17121f !important; box-shadow: 4px 4px 0 var(--neon-pink) !important; }
+.tvcard .get a:hover { box-shadow: 6px 6px 0 var(--neon-pink) !important; }
+.tvcard .get a:active { box-shadow: 1px 1px 0 var(--neon-pink) !important; }
+.tvcard .copy { background: #fff !important; color: #17121f !important; box-shadow: 3px 3px 0 var(--neon-pink) !important; }
+.tvcard .copy:hover { box-shadow: 4px 4px 0 var(--neon-pink) !important; }
+.tvcard .copy.done { background: var(--neon-lime) !important; }
+.tvcard :focus-visible { outline-color: #fff !important; }
+.tvcard.neon-on { animation: neon-on 1.1s linear 1; }
+@keyframes neon-on {
+  0% { filter: brightness(0.35) saturate(0.6); }
+  8% { filter: none; }
+  12% { filter: brightness(0.45) saturate(0.7); }
+  20% { filter: none; }
+  26% { filter: brightness(0.6); }
+  34%, 100% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tvcard.neon-on { animation: none; } }
+/* the loose tube: now and then "on your TV" goes out and back on a few
+   times in a row (nav.js toggles .tube-off): unlit, the letters are dark
+   and have no glow, as on a real sign */
+.tvcard h2 .raised.tube-off { color: #4d5a2c !important; text-shadow: none !important; }
+/* ── Sticker icons (owner's icon set, redrawn sharp; tools/icons.py; 1 Dec
+   2026): one tilted icon in a corner of each big Features card (on the
+   picture's side) and of each Help topic. ── */
+.feature::before, .qgroup::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  background: var(--icon) center / contain no-repeat;
+}
+.feature::before { width: clamp(96px, 9vw, 132px); aspect-ratio: 1; top: clamp(18px, 2vw, 30px); right: clamp(18px, 2.2vw, 34px); }
+.feature.flip::before { right: auto; left: clamp(18px, 2.2vw, 34px); }
+.qgroup { position: relative; }
+.qgroup::before { width: 64px; height: 64px; top: 12px; right: 16px; }
+.qgroup h2 { padding-right: 70px; }
+@media (max-width: 899px) {
+  .feature::before, .feature.flip::before { width: 62px; top: 12px; right: 12px; left: auto; }
+  .feature h2 { padding-right: 58px; }
+  .qgroup::before { width: 52px; height: 52px; top: 8px; right: 10px; }
+}
+/* the corner confetti steps aside where an icon sits */
+.feature { --doodle-top: 0px !important; }
+main > .feature:nth-child(2) { --icon: url(icons/play.svg); }
+main > .feature:nth-child(3) { --icon: url(icons/ask.svg); }
+main > .feature:nth-child(4) { --icon: url(icons/subtitles.svg); }
+main > .feature:nth-child(5) { --icon: url(icons/sound.svg); }
+main > .feature:nth-child(6) { --icon: url(icons/tv.svg); }
+main > .feature:nth-child(7) { --icon: url(icons/star.svg); }
+main > .feature:nth-child(8) { --icon: url(icons/app.svg); }
+.qs .qgroup:nth-of-type(1) { --icon: url(icons/popcorn.svg); }
+.qs .qgroup:nth-of-type(2) { --icon: url(icons/glasses.svg); }
+.qs .qgroup:nth-of-type(3) { --icon: url(icons/subtitles.svg); }
+.qs .qgroup:nth-of-type(4) { --icon: url(icons/ask.svg); }
+/* Words on the light cards stay dark and readable. */
+.best p, .tile p, .plat .tip, .plat .kind, .plat .more-link, .faq details p { color: rgba(23, 18, 31, 0.78); }
+.faq details { border-bottom-color: rgba(23, 18, 31, 0.14) !important; }
+.tiles .tile:nth-child(3) p, .tiles .tile:nth-child(6) p { color: rgba(255, 255, 255, 0.86); }
+@media (max-width: 899px) { .tvcard { --doodle-top: 0px; --doodle-bottom: 0px; } }
+/* ── PLAYFUL CARDS END ── */
