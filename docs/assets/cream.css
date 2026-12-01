@@ -200,35 +200,50 @@ footer.foot .brand img { filter: brightness(0); }
   -webkit-mask: url(wordmark.svg) center / contain no-repeat; mask: url(wordmark.svg) center / contain no-repeat;
 }
 
-/* ── Phone screenshots in an iPhone XS's own frame (the screenshots are
-   from one; owner, 30 Nov 2026): the screen's corners curved as the XS's
-   are (39 of its 375 points across, the same at any size), a thin black
-   bezel, a slim steel edge, the XS notch (209 by 30 points, its top corners
-   curving out into the edge) and a soft shadow. ── */
+/* ── Phone screenshots in an iPhone 18 Pro frame (owner's reference, 1 Dec
+   2026; silver): the screen's corners round (13.7% across, 6.3% down), a thin
+   even black border, a slim silver edge, a small Dynamic Island level with
+   the clock (21% of the screen's width, 78 by 30), the Action button and volume
+   on the left, the side button on the right, and a soft shadow. ── */
 .shot.phone, .glow .shot.phone, .shot.phone.glow, .phones.glow .shot.phone {
   position: relative; overflow: visible !important; background: none !important;
   border-radius: 0 !important; box-shadow: none !important;
-  padding: 12px;
+  padding: 10px; isolation: isolate;
 }
 .shot.phone img, .glow .shot.phone img, .shot.phone.glow img {
   position: relative;
-  border-radius: 10.4% / 4.8%;
+  border-radius: 13.7% / 6.3%;
   box-shadow:
-    0 0 0 9px #0b0b0e,
-    0 0 0 10px #2a2a30,
-    0 0 0 12px #5c5c66,
-    0 0 0 12.6px #1d1d22,
+    0 0 0 5px #050506,
+    0 0 0 6px #5d636b,
+    0 0 0 7px #f4f6f9,
+    0 0 0 8.6px #d3d8df,
+    0 0 0 9.4px #aab0b9,
+    0 0 0 10px #7d838c,
     0 34px 50px -18px rgba(23, 18, 31, 0.45),
     0 12px 18px -8px rgba(23, 18, 31, 0.3);
 }
 .shot.phone::after {
   content: ""; position: absolute; z-index: 1; pointer-events: none;
-  top: 12px; left: 50%; transform: translateX(-50%);
-  width: calc((100% - 24px) * 221 / 375); aspect-ratio: 221 / 31;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 221 31'%3E%3Cpath d='M0 0H221C216 0 213.5 2 213.5 8V11C213.5 22.5 205 31 193 31H28C16 31 7.5 22.5 7.5 11V8C7.5 2 5 0 0 0Z' fill='%230b0b0e'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  /* level with the clock and battery: their middle is 6.05% of the
+     screen's width down, the island 8.1% tall, so its top is 2% down
+     (a margin, since a margin's % follows the width) */
+  top: 10px; margin-top: calc((100% - 20px) * 0.02); left: 50%; transform: translateX(-50%);
+  width: calc((100% - 20px) * 0.21); aspect-ratio: 78 / 30;
+  border-radius: 999px; background: #050506;
+}
+.shot.phone::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -2px; right: -2px; z-index: -1; pointer-events: none;
+  --btn: linear-gradient(90deg, #8d939c, #e4e8ee 45%, #b7bdc5);
+  background:
+    var(--btn) left 0 top 17% / 4px 3.6% no-repeat,
+    var(--btn) left 0 top 24.5% / 4px 6.8% no-repeat,
+    var(--btn) left 0 top 33% / 4px 6.8% no-repeat,
+    var(--btn) right 0 top 30% / 4px 10.5% no-repeat;
+  border-radius: 2px;
 }
 @media (min-width: 900px) {
-  .feature .shot.phone img { max-height: calc(80vh - 2 * var(--pad, 72px) - 50px); max-height: calc(80svh - 2 * var(--pad, 72px) - 50px); }
+  .feature .shot.phone img { max-height: calc(80vh - 2 * var(--pad, 72px) - 46px); max-height: calc(80svh - 2 * var(--pad, 72px) - 46px); }
 }
 
 /* ── PLAYFUL CARDS (tools/playful.py; owner's references, 1 Dec 2026):
