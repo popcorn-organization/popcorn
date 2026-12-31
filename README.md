@@ -9,7 +9,7 @@
 <p align="center"><a href="https://popcorn-organization.github.io/popcorn/"><b>Visit the Popcorn website →</b></a></p>
 
 <!-- latest -->
-**Latest version: 4.10.8**, released on 27 December 2026 at 12:32 AM (Sri Lanka time).
+**Latest version: 4.10.9**, released on 1 January 2027 at 12:11 AM (Sri Lanka time).
 <!-- /latest -->
 
 ## Download
